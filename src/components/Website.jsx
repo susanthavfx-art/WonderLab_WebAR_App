@@ -315,7 +315,7 @@ export default function Website({ page }) {
               [
                 "02",
                 "Connect the real world",
-                "Upload a clear marker image and its matching .mind tracking file. Add more cards to create a multi-marker collection.",
+                "Upload a clear marker image; its .mind tracking file is generated automatically. Add more cards to create a multi-marker collection.",
               ],
               [
                 "03",
