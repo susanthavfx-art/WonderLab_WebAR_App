@@ -40,6 +40,7 @@ import {
   X,
 } from "lucide-react";
 import { currentPage } from "./lib/deployment";
+import { verifyCreatorKey } from "./lib/creator-access";
 import Website from "./components/Website";
 import ShapesLibrary from "./components/ShapesLibrary";
 import StudioCanvas from "./components/StudioCanvas";
@@ -157,6 +158,8 @@ function CreateStudio() {
   const [playing, setPlaying] = useState(false);
   const [saveState, setSaveState] = useState("saved");
   const [busyKind, setBusyKind] = useState("");
+  const [creatorKey, setCreatorKey] = useState("");
+  const [creatorAccess, setCreatorAccess] = useState(null);
   const [markerProgress, setMarkerProgress] = useState("");
   const [previewBusy, setPreviewBusy] = useState("");
   const [dialog, setDialog] = useState(null);
@@ -624,6 +627,23 @@ function CreateStudio() {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  async function activateCreatorKey(event) {
+    event.preventDefault();
+    setBusyKind("access");
+    try {
+      const access = await verifyCreatorKey(creatorKey);
+      setCreatorAccess(access);
+      notify(
+        `GLB access active until ${new Date(access.expiresAt).toLocaleDateString()}.`,
+      );
+    } catch (err) {
+      setCreatorAccess(null);
+      notify(err.message, "error");
+    } finally {
+      setBusyKind("");
+    }
+  }
+
   async function handleUploadFiles(kind, event) {
     const files = [...(event.target.files || [])];
     event.target.value = "";
@@ -642,6 +662,26 @@ function CreateStudio() {
     }
 
     setBusyKind(kind);
+    if (kind === "model") {
+      try {
+        if (
+          !creatorAccess ||
+          Date.parse(creatorAccess.expiresAt) <= Date.now()
+        ) {
+          throw new Error(
+            "Activate your monthly creator key before uploading GLB models.",
+          );
+        }
+        // A local UI flag is not proof of payment: check the backend again
+        // before saving each upload batch, including after the plan expires.
+        setCreatorAccess(await verifyCreatorKey(creatorKey));
+      } catch (err) {
+        setCreatorAccess(null);
+        setBusyKind("");
+        notify(err.message, "error");
+        return;
+      }
+    }
     const saved = [];
     const errors = [];
     try {
@@ -1165,8 +1205,45 @@ function CreateStudio() {
           ) : libraryTab === "objects" ? (
             <>
               <div className="toolbox-upload-box">
+                <div className="creator-access">
+                  <strong>GLB uploads · Monthly creator plan</strong>
+                  <small>
+                    Free creators can use Shapes and templates. To upload your
+                    own GLB, contact WonderLab for a monthly plan and enter your
+                    access key. Set your Supabase publishable key in Publish
+                    &amp; share settings once before activating.
+                  </small>
+                  {creatorAccess &&
+                  Date.parse(creatorAccess.expiresAt) > Date.now() ? (
+                    <small className="creator-access-active">
+                      <Check size={12} /> Active until{" "}
+                      {new Date(creatorAccess.expiresAt).toLocaleDateString()}
+                    </small>
+                  ) : null}
+                  <form onSubmit={activateCreatorKey}>
+                    <input
+                      type="password"
+                      aria-label="Monthly creator access key"
+                      placeholder="Your creator access key"
+                      autoComplete="off"
+                      value={creatorKey}
+                      onChange={(e) => {
+                        setCreatorKey(e.target.value);
+                        setCreatorAccess(null);
+                      }}
+                      disabled={!!busyKind}
+                    />
+                    <button
+                      type="submit"
+                      className="button secondary"
+                      disabled={!!busyKind || !creatorKey.trim()}
+                    >
+                      {busyKind === "access" ? "Checking…" : "Activate key"}
+                    </button>
+                  </form>
+                </div>
                 <label
-                  className={`button primary full toolbox-upload-btn ${busyKind ? "disabled" : ""}`}
+                  className={`button primary full toolbox-upload-btn ${busyKind || !creatorAccess || Date.parse(creatorAccess.expiresAt) <= Date.now() ? "disabled" : ""}`}
                 >
                   {busyKind === "model" ? (
                     <LoaderCircle size={15} className="spin" />
@@ -1184,7 +1261,11 @@ function CreateStudio() {
                     aria-label="Upload GLB models"
                     accept=".glb,model/gltf-binary"
                     multiple
-                    disabled={!!busyKind}
+                    disabled={
+                      !!busyKind ||
+                      !creatorAccess ||
+                      Date.parse(creatorAccess.expiresAt) <= Date.now()
+                    }
                     onChange={(e) => handleUploadFiles("model", e)}
                   />
                 </label>
@@ -1338,7 +1419,7 @@ function CreateStudio() {
                   >
                     {search
                       ? "Try a different model name."
-                      : "Upload one or more .glb files above — or open the Shapes tab to build a scene from ready-made 3D objects, no upload needed."}
+                      : "Use the Shapes tab for a free scene, or activate a monthly creator key above to upload GLB files."}
                   </EmptyState>
                 )}
 

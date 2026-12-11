@@ -1,6 +1,6 @@
 # WonderLab monthly subscriptions — launch checklist
 
-**Status:** Not implemented. The website is an open preview, not a subscription service or secure paywall. Pricing and payment terms have not been selected. Hosting this static app on a private-looking domain, hiding a button, or checking a flag in browser storage does not restrict access to the JavaScript or published AR files.
+**Status:** Automated subscriptions and a secure paywall are not implemented. A manual monthly key check for the official GLB upload button is prepared in `docs/creator-glb-access.md`; it requires a Supabase migration and Edge Function on the new project before paid keys work. The site otherwise remains an open preview. Hosting this static app on a private-looking domain, hiding a button, or checking a flag in browser storage does not restrict access to the JavaScript or published AR files.
 
 ## Required before selling creator subscriptions
 
