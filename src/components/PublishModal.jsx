@@ -87,7 +87,7 @@ export default function PublishModal({
       setCloud(saved);
       setCloudDraft(saved);
       setCloudNotice(
-        `Connected to ${saved.bucket}. The next publish creates a new folder there.`,
+        `Settings saved for ${saved.bucket}. This does not test the connection; verify it with a small publish.`,
       );
       setError("");
       setCloudEditing(false);
@@ -100,8 +100,8 @@ export default function PublishModal({
     const defaults = resetSupabaseSettings();
     setCloud(defaults);
     setCloudDraft(defaults);
-    setCloudEditing(false);
-    setCloudNotice("");
+    setCloudEditing(!isSupabaseConfigured(defaults));
+    setCloudNotice(defaults.anonKey ? "" : "Add the new project's publishable key to enable online publishing.");
     setError("");
   }
 
@@ -143,7 +143,10 @@ export default function PublishModal({
             One QR code opens the AR camera directly and shows all{" "}
             <strong>{workspace.entries.length || ""}</strong>{" "}
             {workspace.entries.length === 1 ? "model" : "models"} on their
-            matching markers. Every publish is saved into a new Supabase folder.
+            matching markers.{" "}
+            {cloudReady
+              ? "Online publishing saves a new Supabase folder."
+              : "Connect storage for online publishing, or download a ZIP."}
           </p>
         </div>
       </div>
@@ -157,13 +160,14 @@ export default function PublishModal({
         className="text-input"
         value={base}
         onChange={(e) => setBase(e.target.value)}
-        placeholder="https://susanthavfx-art.github.io/WebAR01/"
+        placeholder="https://susanthavfx-art.github.io/WonderLab_WebAR_App/"
         disabled={!!progress}
       />
       <p className="flash-publish-help">
-        The QR code points at this site. The AR models and markers themselves
-        are loaded from your Supabase folder, so nothing has to be uploaded to
-        GitHub again.
+        The QR code points at this site.{" "}
+        {cloudReady
+          ? "Models and markers load from your Supabase folder after a successful upload."
+          : "For a ZIP-only publish, upload the extracted public folder to this website before sharing the QR."}
       </p>
 
       <div className={`flash-cloud ${cloudReady ? "is-ready" : "is-off"}`}>
@@ -219,12 +223,14 @@ export default function PublishModal({
             <label htmlFor="supabase-key">ANON / PUBLISHABLE KEY</label>
             <input
               id="supabase-key"
+              type="password"
+              autoComplete="off"
               className="text-input"
               value={cloudDraft.anonKey}
               onChange={(e) =>
                 setCloudDraft({ ...cloudDraft, anonKey: e.target.value })
               }
-              placeholder="eyJhbGciOiJIUzI1NiIs…"
+              placeholder="sb_publishable_… (or anon JWT from new project)"
               spellCheck={false}
               disabled={!!progress}
             />
@@ -254,14 +260,14 @@ export default function PublishModal({
                 onClick={useDefaultCloud}
                 disabled={!!progress}
               >
-                Use WonderLab project
+                Use new project URL
               </button>
             </div>
             <p className="flash-cloud-note">
-              The anon key is safe in the browser because Supabase protects the
-              bucket with policies. Uploads are only allowed inside{" "}
-              <code>published/</code>; deleting or overwriting files needs a
-              logged-in owner.
+              This publishable key is public. The current anonymous insert
+              policy restricts uploads to <code>published/</code> but does not
+              authenticate publishers or prevent storage abuse. Use a trusted
+              upload gateway before opening publishing to others.
             </p>
           </div>
         )}
@@ -307,7 +313,10 @@ export default function PublishModal({
               </>
             ) : (
               <>
-                <CloudUpload size={18} /> Publish to Supabase &amp; Get QR
+                <CloudUpload size={18} />{" "}
+                {cloudReady
+                  ? "Publish to Supabase & Get QR"
+                  : "Create ZIP & QR"}
               </>
             )}
           </button>
@@ -328,7 +337,7 @@ export default function PublishModal({
           <div>
             <span className="flash-result-badge">
               <Check size={13} />{" "}
-              {result.cloud ? "SAVED TO SUPABASE" : "ZIP DOWNLOADED"} (
+              {result.cloud ? "SAVED TO SUPABASE" : "ZIP READY TO DOWNLOAD"} (
               {result.cardCount} {result.cardCount === 1 ? "MODEL" : "MODELS"})
             </span>
             <strong>

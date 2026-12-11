@@ -42,6 +42,7 @@ import {
   X,
 } from "lucide-react";
 import { currentPage } from "./lib/deployment";
+import Website from "./components/Website";
 import {
   THEMES,
   defaultPhotoboothSettings,
@@ -112,6 +113,8 @@ export default function App() {
     }
     return gate ? <VisitorGate key={location}>{viewer}</VisitorGate> : viewer;
   }
+  const page = currentPage();
+  if (page !== "studio") return <Website key={page} page={page} />;
   return <CreateStudio />;
 }
 
@@ -1027,11 +1030,13 @@ function CreateStudio() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand-button" aria-label="WonderLab creation studio">
+        <a className="brand-button" aria-label="WonderLab home" href="#page=home">
           <Logo />
           <span className="brand-descriptor">A SPACE TO CREATE</span>
-        </div>
+        </a>
         <nav className="main-nav" aria-label="Main navigation">
+          <a href="#page=home">Home</a>
+          <a href="#page=templates">Templates</a>
           <button type="button" aria-label="Create" className="active">
             <WandSparkles size={17} />
             <span>Create</span>

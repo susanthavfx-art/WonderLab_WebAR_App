@@ -6,19 +6,19 @@
 // GitHub. The Storage REST API is used directly with fetch, so no extra
 // dependency is needed and the bundle stays small.
 
-const SETTINGS_KEY = "wonderlab.webar01.supabase.v1";
+// New namespace intentionally ignores browser settings saved for the former
+// project. A stale URL/key pair must never silently publish to the old bucket.
+const SETTINGS_KEY = "wonderlab.webar01.supabase.v2";
 
-// Fallback anon (publishable) key. Supabase anon keys are designed to be public:
-// row/object level security is what actually protects the database.
-const ANON_FALLBACK =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpwdGZjdGNzamF1b2JuY3Zlbm5lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTM2NjEsImV4cCI6MjEwODUyOTY2MX0.U3j4XIiK2HWEX_O4ZPT7RTJo9E8HpI7kBe_Cs5KKSCM";
-
+// The project URL alone is not enough to publish: configure the new project's
+// publishable key (NOT a service-role/secret key) at build time or in the
+// creator's Publish settings. Do not reuse the former project's key.
 export const SUPABASE_DEFAULTS = Object.freeze({
   url: String(
     import.meta.env?.VITE_SUPABASE_URL ||
-      "https://zptfctcsjauobncvenne.supabase.co",
+      "https://lscayvxbjtjfaszwcpgh.supabase.co",
   ),
-  anonKey: String(import.meta.env?.VITE_SUPABASE_ANON_KEY || ANON_FALLBACK),
+  anonKey: String(import.meta.env?.VITE_SUPABASE_ANON_KEY || ""),
   bucket: String(import.meta.env?.VITE_SUPABASE_BUCKET || "ar-published"),
 });
 
@@ -88,6 +88,31 @@ export function loadSupabaseSettings() {
   };
 }
 
+function publicKeyError(key, url) {
+  if (!key) return "Paste the new project's publishable (anon) key.";
+  if (/^sb_secret_/i.test(key))
+    return "Never put a secret key in the browser. Use a publishable key.";
+  if (!/^sb_publishable_[a-z0-9_-]+$/i.test(key) && key.split(".").length !== 3)
+    return "Use a publishable key or anon JWT from the new Supabase project.";
+  if (key.split(".").length === 3) {
+    try {
+      const payload = JSON.parse(
+        atob(key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+      );
+      if (payload.role !== "anon")
+        return "Only an anon/publishable key can be used in the browser.";
+      const projectRef = new URL(url).hostname.match(
+        /^([a-z0-9]+)\.supabase\.co$/i,
+      )?.[1];
+      if (projectRef && payload.ref && payload.ref !== projectRef)
+        return "This key belongs to a different Supabase project.";
+    } catch {
+      return "The Supabase anon key is invalid.";
+    }
+  }
+  return "";
+}
+
 export function saveSupabaseSettings(patch = {}) {
   const next = { ...loadSupabaseSettings(), ...patch };
   const clean = {
@@ -96,9 +121,8 @@ export function saveSupabaseSettings(patch = {}) {
     anonKey: String(next.anonKey || "").trim(),
     bucket: normaliseBucket(next.bucket),
   };
-  if (!clean.anonKey) {
-    throw new Error("Paste the anon (publishable) key for your project.");
-  }
+  const keyError = publicKeyError(clean.anonKey, clean.url);
+  if (keyError) throw new Error(keyError);
   try {
     globalThis.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(clean));
   } catch {
@@ -121,6 +145,7 @@ export function isSupabaseConfigured(settings = loadSupabaseSettings()) {
     settings?.enabled &&
     /^https:\/\//i.test(settings.url || "") &&
     String(settings.anonKey || "").length > 20 &&
+    !publicKeyError(settings.anonKey, settings.url) &&
     settings.bucket
   );
 }
@@ -180,9 +205,13 @@ export function contentTypeFor(name) {
 }
 
 function authHeaders(settings) {
+  // Modern sb_publishable_* keys are not JWTs: send them as apikey only.
+  // Legacy anon JWTs can also be used as the Bearer token.
   return {
     apikey: settings.anonKey,
-    Authorization: `Bearer ${settings.anonKey}`,
+    ...(settings.anonKey.startsWith("sb_publishable_")
+      ? {}
+      : { Authorization: `Bearer ${settings.anonKey}` }),
   };
 }
 
@@ -405,11 +434,17 @@ export async function fetchPublishedManifest(
   publicationId,
   settings = loadSupabaseSettings(),
 ) {
-  if (!isSupabaseConfigured(settings)) return "";
-  const url = publishedObjectUrl(
-    `${publicationFolder(publicationId)}/manifest.json`,
-    settings,
-  );
+  // Public manifests require no publishable key. Visitors must be able to
+  // open a QR on a different device without the creator's local settings.
+  let url;
+  try {
+    url = publishedObjectUrl(
+      `${publicationFolder(publicationId)}/manifest.json`,
+      settings,
+    );
+  } catch {
+    return "";
+  }
   try {
     const response = await fetch(url, { cache: "no-cache" });
     if (!response.ok) return "";
