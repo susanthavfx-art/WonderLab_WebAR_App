@@ -1,10 +1,14 @@
-# WonderLab Studio — Single-QR Multi-Model WebAR Creator
+# WonderLab Studio — WebAR Creator
 
-A focused **Create** workspace for building multi-marker WebAR experiences where **all models share one single QR code**.
+A WebAR website with a home page, editable starter templates, how-it-works guide, pricing information and contact page, alongside the existing **Create** workspace. Multi-marker AR experiences share **one QR code**.
+
+Navigate with `#page=home`, `#page=templates`, `#page=how-it-works`, `#page=pricing`, `#page=contact` or `#page=studio`. Published `#page=collection&p=<id>` links still route to the AR viewer, but publications stored only in the former project are **not migrated** and older QR codes without a storage hint may not resolve until their files are copied to the new bucket or hosted on the website. Templates add editable scenes to the current locally saved workspace; they do **not** include tracking markers or publish automatically. New QR links include the public storage location (not credentials) so a custom Supabase bucket can be found on a different phone; visitor links without a storage hint now look in the new default bucket.
+
+**Storage status:** the default now points to the new Supabase project, but online uploads require its publishable key and bucket setup. Visitor account features also require separate auth and database setup on the new project. See [storage options and a safe migration plan](docs/storage-options.md) before switching to a larger free-tier provider; no cloud credentials belong in the browser or repository.
 
 ## Features
 
-1. **Create Page Only** — Focused WonderLab Create studio without extra project/template dashboards.
+1. **Website + Create Studio** — Public pages connect to the existing editor without replacing it.
 2. **Shapes Tab (Ready-Made 3D Objects)** — 20 built-in 3D objects (Cube, Sphere, Tree, Flower, Mushroom, Cactus, Planet, Rocket, UFO, Moon, Robot, Heart, Gift, Snowman, Star…) generated live with Three.js. Tap one to drop it on the marker — **no `.glb` upload and no modelling tool needed**. Stack several shapes to build a whole little world on one marker.
 3. **Empty AR Cards** — "Start an empty AR card" creates a scene without any model, so a project can be built entirely from shapes.
 4. **Objects Tab (`.glb` Upload)** — Upload one or multiple `.glb` 3D models. Click any model to open and edit its own scene. Uploaded GLBs and ready-made shapes can live in the same scene.
@@ -12,7 +16,7 @@ A focused **Create** workspace for building multi-marker WebAR experiences where
 6. **Markers Tab (Marker Image & `.mind` Upload)** — Upload marker images (`.jpg`, `.png`, `.webp`) and compiled MindAR `.mind` files.
 7. **Automatic Same-Name Matching** — Upload files with the same base filename in any order (for example `stegosaurus.glb`, `stegosaurus.jpg`, `stegosaurus.mind`) and they link together automatically. For shape-only cards you can simply **select the card and upload any marker + `.mind` file** — the active card picks them up by itself.
 8. **Publish & Share — Single QR Code** — Combines all `.mind` targets into one shared tracker and generates **one single QR code** + printable marker/QR PDF + publish ZIP. Scanning that single QR opens the AR camera directly and shows each scene (shapes, models, Lesson boxes and animations) on its matching marker.
-9. **Supabase Auto-Save** — Every click of Publish also creates a **brand new folder in Supabase Storage** (`ar-published/published/<new-publication-id>/`) and uploads the whole bundle there, so the QR keeps working without uploading anything to GitHub. Old publications keep their own folder; nothing is overwritten.
+9. **Optional Supabase Auto-Save** — Once the new project is configured, publishing creates a **brand new folder in Supabase Storage** (`ar-published/published/<new-publication-id>/`) and uploads the whole bundle there, so the QR keeps working without uploading anything to GitHub. Old publications keep their own folder; nothing is overwritten.
 
 ## Ikman Guide (Singlish)
 
@@ -21,29 +25,29 @@ A focused **Create** workspace for building multi-marker WebAR experiences where
 1. **Shapes** tab ekata gihin shape ekak (uda: `Tree`, `Rocket`, `Robot`) click karanna. Eka scene ekata add wenawa — drag, resize, colour, animation okkoma karanna puluwan.
 2. Thawa shapes click karala ekama marker eke podi "world" ekak hadanna.
 3. **Markers** tab ekata gihin card eka select karala **marker image** ekak saha **`.mind` file** ekak upload karanna. File name eka monotama one na — select karala thiyena card ekata attach wenawa.
-4. **Publish & share** → **Publish to Supabase & Get QR**. Supabase eke aluth folder ekak hedila files okkoma save wenawa. QR eka scan kalahama AR camera ekata gihin oyage scene eka pennanawa.
+4. New project eke bucket saha publishable key set karala nam **Publish & share** → **Publish to Supabase & Get QR**. Nathnam ZIP eka download karala `public` folder eka site ekata upload karanna. QR eka scan kalahama AR camera ekata gihin oyage scene eka pennanawa.
 
 **B. Oyageම GLB models ekka**
 
 1. **Objects tab** ekata gihin **Upload GLB models** click karala oyage `.glb` models upload karanna (uda: `stegosaurus.glb`, `velociraptor.glb`).
 2. Model ekak click karala select karaganna. **Lesson tab** ekata gihin e model ekata adala **Text, Audio, Video, Image, Link** boxes saha pointer lines wena wenama add karanna.
 3. **Markers tab** ekata gihin model eke namama thiyena **marker images** (`stegosaurus.jpg`) saha **`.mind` files** (`stegosaurus.mind`) upload karanna. Same name thiyena files auto match wenawa.
-4. **Publish & share** click karala **Publish to Supabase & Get QR** obanna. Eken aluth **Supabase folder ekak** (`ar-published/published/<aluth-id>/`) hedila okkoma models, markers saha `.mind` file ekathu wenawa. GitHub ekata mokuth upload karanna one na.
+4. New project eke bucket saha publishable key setup karala nam **Publish & share** click karala **Publish to Supabase & Get QR** obanna. Eken aluth **Supabase folder ekak** (`ar-published/published/<aluth-id>/`) hedila okkoma models, markers saha `.mind` file ekathu wenawa. GitHub ekata mokuth upload karanna one na.
 5. Optional: **ZIP** button eken download karana file eke `public` folder eka GitHub ekata upload karoth, Supabase nagena welawaka backup ekak widiyata weda karanawa.
 6. Eka **Single QR code** eka scan kalahama kelinma **AR camera** ekata gihin okkoma markers walata adala models saha wistara pennanawa. (QR eka oyage website URL ekata point wenawa; models Supabase eken load wenawa.)
 
 ## Supabase Storage (auto folder per publish)
 
-Publishing writes to the `ar-published` bucket of the WonderLab Supabase project.
+Publishing is configured for the new project URL below. The bucket and publishable key must be configured before online uploads work; until then use the ZIP export. No files or visitor accounts were moved from the former project.
 
 | Item           | Value                                                                             |
 | -------------- | --------------------------------------------------------------------------------- |
-| Project URL    | `https://zptfctcsjauobncvenne.supabase.co`                                        |
-| Bucket         | `ar-published` (public read, 50 MB per file)                                      |
+| Project URL    | `https://lscayvxbjtjfaszwcpgh.supabase.co`                                        |
+| Bucket         | `ar-published` (must be created, public read, 50 MB per file)                                      |
 | Folder pattern | `published/<publication-id>/manifest.json` + `published/<publication-id>/files/*` |
-| Index table    | `public.publications` (one row per publish)                                       |
+| Index table    | `public.publications` (optional; create separately if needed)                                       |
 
-Policies created for this bucket:
+Policies required for browser publishing (NOT yet verified on the new project):
 
 - **INSERT** for `anon` — only inside `published/…`, so the browser can publish.
 - No `UPDATE`/`DELETE` for `anon`, so a visitor can never overwrite or wipe an
@@ -57,8 +61,7 @@ the website. Older manifests without that block keep loading from GitHub Pages.
 The defaults live in `src/lib/supabase.js` and can be overridden at build time
 with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_SUPABASE_BUCKET`,
 or at runtime from **Publish & share → Supabase settings** (stored in the
-browser). The anon/publishable key is safe in the browser; RLS policies are what
-protect the data.
+browser). Only the anon/publishable key may be used in the browser; never use a secret or service-role key. The current anonymous INSERT design does not authenticate publishers and is vulnerable to storage abuse. Use a trusted publishing gateway before offering public creator accounts. Old browser storage settings are deliberately ignored after this project switch.
 
 To recreate the bucket on another project:
 
@@ -79,25 +82,23 @@ npm ci
 npm run dev
 ```
 
-Production build (for GitHub Pages subfolder `/WebAR01/`):
+Production build for this repository's GitHub Pages site:
 
 ```bash
-VITE_BASE_PATH=/WebAR01/ npm run build
+VITE_BASE_PATH=/WonderLab_WebAR_App/ npm run build
 ```
 
-Built static output is generated in `site/` and deployed automatically by `.github/workflows/static.yml`.
+On merge to `main`, `.github/workflows/static.yml` installs dependencies, runs the tests, builds the app into `site/`, and deploys **that output** to `https://susanthavfx-art.github.io/WonderLab_WebAR_App/`. The former `WebAR01` repository is a separate site and is not updated by this workflow. Creators must enter the new Supabase project's publishable key again in the studio on this live origin; browser settings saved on the Arena preview do not transfer between origins. Do not put a secret/service-role key in any Vite environment variable.
 
 ## QR visitor accounts (setup required)
 
 The visitor flow is implemented, but **disabled by default** so existing public
-QRs and local camera previews do not break. The connected WonderLab Supabase
-project currently has new-user signup disabled. Its signup switch is
-project-wide, so it was not changed automatically. To enable the flow:
+QRs and local camera previews do not break. The new project’s signup configuration has not been verified. Its signup switch is
+project-wide, so do not change it without testing. To enable the flow:
 
 1. Apply `supabase/migrations/202611040001_visitor_profiles.sql` through
    `202611040003_consent_phone_change.sql`, in order, to your chosen Supabase
-   project. These migrations have already been applied to the connected
-   `wonderlab.app` project. Profiles are protected by row-level security; each
+   project. They were applied on the former project but have **not** been verified on the new one. Profiles are protected by row-level security; each
    signed-in visitor can only read/write their own profile. Opens are insert-only
    for visitors and available to the project owner in the Supabase dashboard.
 2. In Supabase Authentication, enable email signups and configure working SMTP,

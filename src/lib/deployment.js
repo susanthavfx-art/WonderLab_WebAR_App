@@ -1,4 +1,4 @@
-// Vite substitutes BASE_URL at build time (e.g. /WebAR01/ on GitHub Pages, / locally).
+// Vite substitutes BASE_URL at build time (e.g. /WonderLab_WebAR_App/ on GitHub Pages, / locally).
 export const APP_BASE = import.meta.env.BASE_URL;
 
 export function publicUrl(path = "") {
@@ -12,5 +12,15 @@ export function fragmentParams() {
 export function currentPage() {
   const params = fragmentParams();
   if (params.get("page") === "collection") return "collection";
-  return "studio";
+  const page = params.get("page") || "home";
+  return [
+    "home",
+    "templates",
+    "how-it-works",
+    "pricing",
+    "contact",
+    "studio",
+  ].includes(page)
+    ? page
+    : "home";
 }

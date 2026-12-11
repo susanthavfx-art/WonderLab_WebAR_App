@@ -1,20 +1,20 @@
 @font-face {
   font-family: "DM Sans";
-  src: url("/fonts/dm-sans.woff2") format("woff2");
+  src: url("../public/fonts/dm-sans.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Jakarta";
-  src: url("/fonts/jakarta.woff2") format("woff2");
+  src: url("../public/fonts/jakarta.woff2") format("woff2");
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
   font-family: "Noto Sans Sinhala";
-  src: url("/fonts/noto-sans-sinhala.woff2") format("woff2");
+  src: url("../public/fonts/noto-sans-sinhala.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -11357,3 +11357,9 @@ textarea.text-input {
 .ar-video-sound-controls { top: calc(90px + env(safe-area-inset-top)); bottom: auto; right: 14px; }
 .ar-video-sound-controls button { background: #30283ce8; color: white; border-color: #ffffff55; }
 .video-sound-error { color: #aa354c; background: #fff8f5; border-radius: 7px; font-size: 11px; line-height: 1.4; padding: 7px; }
+
+/* Keep the studio connected to the public website without crowding the mobile editor. */
+.main-nav > a { display:flex; align-items:center; font-size:12px; font-weight:700; color:#76717d; }
+.main-nav > a:hover { color:var(--purple); }
+@media (max-width:1050px) { .main-nav > a { font-size:10px; } }
+@media (max-width:760px) { .main-nav > a { display:none; } }

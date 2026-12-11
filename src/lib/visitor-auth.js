@@ -7,6 +7,7 @@ const key = SUPABASE_DEFAULTS.anonKey;
 const sessionKey = `wonderlab.visitor.session.${new URL(base).hostname}`;
 
 async function request(path, { token, ...options } = {}) {
+  if (!key) throw new Error('Visitor accounts need the new Supabase publishable key and database setup.');
   const response = await fetch(`${base}${path}`, {
     ...options,
     headers: { apikey: key, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers },

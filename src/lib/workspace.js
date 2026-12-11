@@ -24,7 +24,7 @@ export const WORKSPACE_KEY = "wonderlab.webar01.workspace.v1";
 export const SCENES_KEY = "wonderlab.webar01.scenes.v1";
 export const MAX_FLASHCARDS = 50;
 export const DEFAULT_GITHUB_PAGES_URL =
-  "https://susanthavfx-art.github.io/WebAR01/";
+  "https://susanthavfx-art.github.io/WonderLab_WebAR_App/";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -207,7 +207,9 @@ export function entryStatus(entry, scenes) {
   const modelReady = !!(
     scene?.objects?.length &&
     scene.objects.every(
-      (o) => (!localModelId(o.model?.file) || !!localRecord(o.model.file)) && (!isLocalReference(o.video?.url) || !!localRecord(o.video.url)),
+      (o) =>
+        (!localModelId(o.model?.file) || !!localRecord(o.model.file)) &&
+        (!isLocalReference(o.video?.url) || !!localRecord(o.video.url)),
     )
   );
   const markerReady = !!(entry?.marker && localRecord(entry.marker.ref));
@@ -256,9 +258,7 @@ export function workspaceProblems(workspace, scenes) {
       );
     }
     if (!status.mindReady) {
-      issues.push(
-        `${entry.title}: upload "${stem}.mind" in the Markers tab.`,
-      );
+      issues.push(`${entry.title}: upload "${stem}.mind" in the Markers tab.`);
     }
     for (const object of scene.objects) {
       for (const action of object.actions || []) {
@@ -337,7 +337,8 @@ export function defaultPublicBase() {
     if (
       host === "localhost" ||
       host === "127.0.0.1" ||
-      /(^|\.)e2b\.app$/i.test(host)
+      /(^|\.)e2b\.app$/i.test(host) ||
+      /(^|\.)arena\.site$/i.test(host)
     ) {
       return DEFAULT_GITHUB_PAGES_URL;
     }
@@ -353,7 +354,7 @@ export function normalisePublicBase(value) {
     url = new URL(String(value).trim());
   } catch {
     throw new Error(
-      "Enter your full website URL starting with https:// (for example https://susanthavfx-art.github.io/WebAR01/).",
+      "Enter your full website URL starting with https:// (for example https://susanthavfx-art.github.io/WonderLab_WebAR_App/).",
     );
   }
   const local = ["localhost", "127.0.0.1"].includes(url.hostname);
@@ -380,6 +381,9 @@ export function collectionUrl(base, publicationId, options = {}) {
     page: "collection",
     p: publicationId,
     ...(options.cameraDirect !== false ? { camera: "1" } : {}),
+    // A public storage location (never a key) lets a visitor's browser find
+    // publications made in a custom Supabase project or bucket.
+    ...(options.storage ? { storage: options.storage } : {}),
   }).toString();
   return url.href;
 }
@@ -597,7 +601,8 @@ export async function createWorkspacePublication(
       if (localModelId(object.model?.file)) {
         object.model.file = await include(object.model.file);
       }
-      if (isLocalReference(object.video?.url)) object.video.url = await include(object.video.url);
+      if (isLocalReference(object.video?.url))
+        object.video.url = await include(object.video.url);
       for (const action of object.actions || []) {
         if (isLocalReference(action.sound?.url)) {
           action.sound.url = await include(action.sound.url);
@@ -659,7 +664,10 @@ export async function createWorkspacePublication(
   }
 
   onProgress("Generating single QR code & printable PDF…");
-  const qrLink = collectionUrl(publicBase, id, { cameraDirect: true });
+  const qrLink = collectionUrl(publicBase, id, {
+    cameraDirect: true,
+    ...(cloudEnabled ? { storage: cloudManifest.storage.base } : {}),
+  });
   const qrDataUrl = await QRCode.toDataURL(qrLink, {
     width: 640,
     margin: 3,
@@ -676,7 +684,7 @@ export async function createWorkspacePublication(
       `Single QR Link:\n${qrLink}\n\n` +
       `HOW TO MAKE THIS QR WORK ON PHONES (GitHub Pages):\n` +
       `1. Extract (Unzip) this downloaded ZIP file on your computer.\n` +
-      `2. Open your GitHub repository root page (e.g. https://github.com/susanthavfx-art/WebAR01).\n` +
+      `2. Open your GitHub repository root page (e.g. https://github.com/susanthavfx-art/WonderLab_WebAR_App).\n` +
       `3. Click "Add file" -> "Upload files", drag the extracted "public" folder onto the page, and click "Commit changes".\n` +
       `   (For individual files over 25 MB, push using Git or GitHub Desktop.)\n` +
       `4. Wait ~1 minute for GitHub Actions Pages deployment to turn green.\n` +
@@ -841,10 +849,10 @@ async function readPublishedManifest(id, settings) {
   } catch {
     /* Fall through to Supabase Storage. */
   }
-  if (isSupabaseConfigured(settings)) {
-    const text = await fetchPublishedManifest(id, settings);
-    if (text) return { text, from: "supabase" };
-  }
+  // The bucket is public-read: finding a published QR does not depend on a
+  // private browser setting or on the creator's publishable upload key.
+  const text = await fetchPublishedManifest(id, settings);
+  if (text) return { text, from: "supabase" };
   return null;
 }
 
@@ -890,7 +898,32 @@ export async function loadCollectionFromLocation() {
         "This QR link is incomplete. Generate a fresh QR from Publish & share.",
       );
     }
-    const manifest = await readPublishedManifest(id, loadSupabaseSettings());
+    const settings = loadSupabaseSettings();
+    const publicStorage = params.get("storage");
+    if (publicStorage && publicStorage.length < 600) {
+      try {
+        const url = new URL(publicStorage);
+        const match =
+          /^(.+)\/storage\/v1\/object\/public\/([a-z0-9._-]{2,64})\/$/i.exec(
+            url.href,
+          );
+        if (
+          url.protocol === "https:" &&
+          !url.username &&
+          !url.password &&
+          !url.search &&
+          !url.hash &&
+          match
+        ) {
+          settings.url = match[1];
+          settings.bucket = match[2];
+          settings.enabled = true;
+        }
+      } catch {
+        /* Ignore malformed storage hints and use legacy defaults. */
+      }
+    }
+    const manifest = await readPublishedManifest(id, settings);
     if (!manifest) {
       throw new Error(
         "This published set is not online yet. Publish it again from Publish & share — it is saved to Supabase automatically — or upload the extracted 'public' folder from your ZIP to GitHub.",

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 
 test('visitor OTP, private profile, open tracking and sign-out use the expected requests', async () => {
+  const previousKey = process.env.VITE_SUPABASE_ANON_KEY;
+  process.env.VITE_SUPABASE_ANON_KEY = 'sb_publishable_test_fixture_for_auth';
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   const originalFetch = globalThis.fetch;
   const originalStorage = globalThis.localStorage;
@@ -33,5 +35,5 @@ test('visitor OTP, private profile, open tracking and sign-out use the expected 
     assert.match(requests.at(-1).url, /webar_visitor_opens/);
     await auth.signOut();
     assert.equal(await auth.getSession(), null);
-  } finally { globalThis.fetch = originalFetch; globalThis.localStorage = originalStorage; await vite.close(); }
+  } finally { globalThis.fetch = originalFetch; globalThis.localStorage = originalStorage; if (previousKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY; else process.env.VITE_SUPABASE_ANON_KEY = previousKey; await vite.close(); }
 });
