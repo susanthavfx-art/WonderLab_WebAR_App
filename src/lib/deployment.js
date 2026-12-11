@@ -16,6 +16,7 @@ export function currentPage() {
   return [
     "home",
     "templates",
+    "card-categories",
     "how-it-works",
     "pricing",
     "contact",

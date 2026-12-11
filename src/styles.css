@@ -11328,3 +11328,16 @@ textarea.text-input {
 .creator-access form { display: flex; flex-wrap: wrap; gap: 6px; }
 .creator-access input { flex: 1 1 140px; min-width: 0; padding: 8px; border: 1px solid #c8b8ee; border-radius: 7px; font: inherit; }
 .creator-access form button { flex: 0 0 auto; padding: 8px; font-size: 11px; }
+
+/* Contextual assets replace the former all-shapes library in the studio. */
+.template-library-context { margin: 10px 16px; padding: 13px; border-radius: 12px; display: flex; align-items: center; gap: 11px; }
+.template-context-icon { font-size: 31px; line-height: 1; }
+.template-library-context div { display: flex; flex-direction: column; gap: 3px; }
+.template-library-context small { font-size: 9px; letter-spacing: .12em; font-weight: 800; }
+.template-library-context strong { font-size: 13px; }
+.template-library-note { margin: 10px 16px; font-size: 11px; line-height: 1.5; color: #645874; }
+.template-change-link { margin: 0 16px 13px; display: inline-flex; gap: 5px; align-items: center; font-size: 11px; font-weight: 700; color: #7257b3; }
+.template-library-empty { margin: 26px 16px; padding: 22px 16px; border: 1px dashed #cbb9e6; background: #f9f5ff; border-radius: 14px; text-align: center; }
+.template-library-empty h3 { font-size: 15px; margin: 9px 0; }
+.template-library-empty p { color: #635a70; font-size: 11px; line-height: 1.55; }
+.template-library-empty small { display: block; margin-top: 12px; color: #796b88; }

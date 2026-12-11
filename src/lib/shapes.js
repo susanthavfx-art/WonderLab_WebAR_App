@@ -215,7 +215,11 @@ export const SHAPES = [
             position: [p[0], 1.18, p[2]],
             rotation: [0, a, 0],
             tintable: false,
-            material: { emissive: "#d6312d", emissiveIntensity: 0.3, metalness: 0.2 },
+            material: {
+              emissive: "#d6312d",
+              emissiveIntensity: 0.3,
+              metalness: 0.2,
+            },
           }),
         ]).flat(),
         ...ringOfParts(5, 0.68, (p, a) => [
@@ -223,7 +227,11 @@ export const SHAPES = [
             position: [p[0], 2.12, p[2]],
             rotation: [0, a, 0],
             tintable: false,
-            material: { emissive: "#f5c531", emissiveIntensity: 0.35, metalness: 0.35 },
+            material: {
+              emissive: "#f5c531",
+              emissiveIntensity: 0.35,
+              metalness: 0.35,
+            },
           }),
         ]).flat(),
         ...ringOfParts(4, 0.52, (p, a) => [
@@ -249,13 +257,19 @@ export const SHAPES = [
           part(sphere(0.03, 10, 8), "#ffe08a", {
             position: [p[0], tier.y - tier.h * 0.42, p[2]],
             tintable: false,
-            material: { emissive: "#ffe08a", emissiveIntensity: 0.9, roughness: 0.4 },
+            material: {
+              emissive: "#ffe08a",
+              emissiveIntensity: 0.9,
+              roughness: 0.4,
+            },
           }),
         ]).flat(),
       );
       // A couple of small gifts around the base.
       const gifts = [
-        part(box(0.34, 0.32, 0.34), "#c0392b", { position: [0.62, 0.16, 0.28] }),
+        part(box(0.34, 0.32, 0.34), "#c0392b", {
+          position: [0.62, 0.16, 0.28],
+        }),
         part(box(0.36, 0.06, 0.36), "#f5cf74", {
           position: [0.62, 0.16, 0.28],
           tintable: false,
@@ -296,20 +310,16 @@ export const SHAPES = [
         ...ornaments,
         ...lights,
         ...gifts,
-        part(
-          extrude(starShape(5, 0.42, 0.17), 0.1),
-          "#f5c531",
-          {
-            position: [0, 5.04, 0],
-            tintable: false,
-            material: {
-              emissive: "#f5c531",
-              emissiveIntensity: 0.6,
-              metalness: 0.5,
-              roughness: 0.3,
-            },
+        part(extrude(starShape(5, 0.42, 0.17), 0.1), "#f5c531", {
+          position: [0, 5.04, 0],
+          tintable: false,
+          material: {
+            emissive: "#f5c531",
+            emissiveIntensity: 0.6,
+            metalness: 0.5,
+            roughness: 0.3,
           },
-        ),
+        }),
       ];
     },
   },
@@ -660,6 +670,67 @@ export const SHAPES = [
       part(box(0.42, 0.04, 0.04), "#b9865d", {
         position: [0.16, 0.86, 0.06],
         rotation: [0, 0, 0.6],
+        tintable: false,
+      }),
+    ],
+  },
+  {
+    id: "prim:balloon",
+    name: "Balloon",
+    category: "Fun",
+    color: "#ef8eb0",
+    bg: "#fff0f6",
+    height: 1.25,
+    build: () => [
+      part(sphere(0.36), "#ef8eb0", { position: [0, 0.89, 0] }),
+      part(cone(0.09, 0.14, 16), "#e77299", {
+        position: [0, 0.5, 0],
+        rotation: [0, 0, Math.PI],
+      }),
+      part(cylinder(0.012, 0.012, 0.48, 8), "#967c96", {
+        position: [0, 0.25, 0],
+        tintable: false,
+      }),
+    ],
+  },
+  {
+    id: "prim:lantern",
+    name: "Festival Lantern",
+    category: "Holiday",
+    color: "#edb84a",
+    bg: "#fff6df",
+    height: 1.15,
+    build: () => [
+      part(cylinder(0.3, 0.3, 0.74, 8), "#edb84a", {
+        position: [0, 0.51, 0],
+        material: { emissive: "#ce9b38", emissiveIntensity: 0.3 },
+      }),
+      part(cone(0.39, 0.28, 8), "#d2835c", {
+        position: [0, 1.02, 0],
+        tintable: false,
+      }),
+      part(cylinder(0.36, 0.36, 0.06, 8), "#d2835c", {
+        position: [0, 0.1, 0],
+        tintable: false,
+      }),
+    ],
+  },
+  {
+    id: "prim:pumpkin",
+    name: "Pumpkin",
+    category: "Holiday",
+    color: "#e88843",
+    bg: "#fff1e7",
+    height: 0.85,
+    build: () => [
+      ...[-0.24, 0, 0.24].map((x) =>
+        part(sphere(0.38, 24, 18), "#e88843", {
+          position: [x, 0.42, 0],
+          scale: [0.8, 1, 1],
+        }),
+      ),
+      part(cylinder(0.06, 0.08, 0.18), "#5c8e58", {
+        position: [0, 0.87, 0],
         tintable: false,
       }),
     ],

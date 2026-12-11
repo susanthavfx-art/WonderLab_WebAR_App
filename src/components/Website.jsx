@@ -14,7 +14,12 @@ import {
 } from "lucide-react";
 import { Logo } from "./UI";
 import { publicUrl } from "../lib/deployment";
-import { STARTERS, useStarter } from "../lib/starter-templates";
+import {
+  STARTERS,
+  useStarter,
+  useCardCategory,
+} from "../lib/starter-templates";
+import { CARD_CATEGORIES, stickerPath } from "../lib/card-catalog";
 import "./Website.css";
 
 const link = (page) => `#page=${page}`;
@@ -30,6 +35,18 @@ export default function Website({ page }) {
   const goTemplate = (id) => {
     try {
       useStarter(id);
+      window.location.hash = "page=studio";
+    } catch (err) {
+      setError(err.message);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+  const goCardCategory = (id) => {
+    try {
+      const reuseSelected =
+        new URLSearchParams(window.location.hash.slice(1)).get("mode") ===
+        "existing";
+      useCardCategory(id, { reuseSelected });
       window.location.hash = "page=studio";
     } catch (err) {
       setError(err.message);
@@ -69,7 +86,12 @@ export default function Website({ page }) {
                 key={item}
                 href={link(slug(item))}
                 onClick={() => setMenu(false)}
-                aria-current={page === slug(item) ? "page" : undefined}
+                aria-current={
+                  page === slug(item) ||
+                  (item === "Templates" && page === "card-categories")
+                    ? "page"
+                    : undefined
+                }
               >
                 {item}
               </a>
@@ -272,6 +294,20 @@ export default function Website({ page }) {
             Pick a starter and make it your own. Each one opens as an editable
             scene in the studio — not a finished AR experience.
           </p>
+          <a className="card-library-hero" href={link("card-categories")}>
+            <span className="card-library-hero-icon">✦</span>
+            <span>
+              <small>EXPLORE BY OCCASION</small>
+              <strong>Web AR Cards</strong>
+              <span>
+                Christmas, New Year, Vesak, birthdays, weddings and more. Choose
+                a category to see only its matching 3D models and PNG stickers
+                in the studio.
+              </span>
+            </span>
+            <ArrowUpRight size={28} />
+          </a>
+          <h2 className="starter-heading">More starting points</h2>
           <div className="site-filters" aria-label="Filter templates">
             {categories.map((cat) => (
               <button
@@ -293,6 +329,52 @@ export default function Website({ page }) {
             To preview or publish in AR, add your own marker image and tracking
             file in the studio. Templates are locally saved in your browser.
           </p>
+        </main>
+      )}
+      {page === "card-categories" && (
+        <main className="site-section site-inner-page">
+          <a className="site-text-link" href={link("templates")}>
+            ← Back to Templates
+          </a>
+          <span className="site-kicker">
+            WEB AR CARDS · CHOOSE YOUR OCCASION
+          </span>
+          <h1>
+            Find the right <em>card theme.</em>
+          </h1>
+          <p className="site-lead">
+            Choose a category to open an editable AR card. Its own 3D models and
+            original PNG stickers will appear in the Assets tab — other
+            categories stay out of your way.
+          </p>
+          <div className="card-category-grid">
+            {CARD_CATEGORIES.map((item) => (
+              <button
+                type="button"
+                className="card-category-card"
+                key={item.id}
+                onClick={() => goCardCategory(item.id)}
+              >
+                <span
+                  className="card-category-art"
+                  style={{
+                    background: `linear-gradient(135deg, ${item.colors.join(", ")})`,
+                  }}
+                >
+                  <img
+                    src={publicUrl(stickerPath(item.id))}
+                    alt=""
+                    loading="lazy"
+                  />
+                </span>
+                <span className="card-category-body">
+                  <strong>{item.title}</strong>
+                  <small>{item.models.length} 3D models + PNG sticker</small>
+                </span>
+                <ArrowUpRight size={17} />
+              </button>
+            ))}
+          </div>
         </main>
       )}
       {page === "how-it-works" && (

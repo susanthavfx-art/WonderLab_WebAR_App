@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { cardCategory } from "./card-catalog";
 import { publicUrl, fragmentParams } from "./deployment";
 import { registerSharedModel } from "./assets";
 import { validatePhotoboothSettings } from "./photobooth";
@@ -66,6 +67,7 @@ export function newEntry(sceneId, title, matchKey, index = 0) {
     marker: null,
     sourceMind: null,
     sourceTargetIndex: 0,
+    templateCategory: null,
   };
 }
 
@@ -128,6 +130,7 @@ export function loadWorkspaceState() {
               typeof e.modelObjectId === "string" ? e.modelObjectId : null,
             marker: e.marker || null,
             sourceMind: e.sourceMind || null,
+            templateCategory: cardCategory(e.templateCategory)?.id || null,
             sourceTargetIndex:
               Number.isInteger(e.sourceTargetIndex) && e.sourceTargetIndex >= 0
                 ? e.sourceTargetIndex
@@ -233,7 +236,7 @@ export function entryStatus(entry, scenes) {
 export function workspaceProblems(workspace, scenes) {
   if (!workspace?.entries?.length) {
     return [
-      "Add a shape or GLB model (Objects tab), then upload a marker image (Markers tab). Select its card and click Create .mind file.",
+      "Choose a Web AR Cards category in Templates and add a model or PNG (Assets tab), then upload a marker image (Markers tab). Select its card and click Create .mind file.",
     ];
   }
   const issues = [];
@@ -249,7 +252,7 @@ export function workspaceProblems(workspace, scenes) {
       issues.push(
         scene.objects.length
           ? `${entry.title}: an uploaded model or video is missing on this device.`
-          : `${entry.title}: add a shape in the Shapes tab, or upload "${stem}.glb" in the Objects tab.`,
+          : `${entry.title}: add a model or PNG in the Assets tab, or upload "${stem}.glb" in Objects (creator plan).`,
       );
     }
     if (!status.markerReady) {

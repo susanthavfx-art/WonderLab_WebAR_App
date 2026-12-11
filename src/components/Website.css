@@ -839,3 +839,35 @@
     font-size: 24px;
   }
 }
+
+/* Web AR Cards category selection, distinct from the legacy starter scenes. */
+.card-library-hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 32px;
+  margin: 34px 0;
+  border-radius: 22px;
+  color: #322344;
+  border: 1px solid #e3d7f0;
+  background: linear-gradient(110deg, #eee6fc, #fff0e4);
+  box-shadow: 0 16px 36px #7a65a01a;
+}
+.card-library-hero:hover { transform: translateY(-2px); }
+.card-library-hero-icon { font-size: 68px; color: #8f6bcc; }
+.card-library-hero > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; gap: 6px; }
+.card-library-hero small { font-size: 10px; letter-spacing: .16em; font-weight: 800; color: #8065ab; }
+.card-library-hero strong { font: 800 30px "Jakarta", sans-serif; }
+.card-library-hero span span { font-size: 13px; line-height: 1.55; }
+.starter-heading { margin: 42px 0 15px; }
+.card-category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 32px; }
+.card-category-card { display: flex; align-items: center; gap: 14px; text-align: left; padding: 12px; border: 1px solid #e6dfeb; border-radius: 16px; background: #fff; transition: transform .2s, box-shadow .2s; }
+.card-category-card:hover { transform: translateY(-3px); box-shadow: 0 12px 25px #49355d19; }
+.card-category-art { flex: 0 0 76px; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 12px; }
+.card-category-art img { width: 68px; height: 68px; object-fit: contain; }
+.card-category-body { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.card-category-body strong { font: 700 13px "Jakarta", sans-serif; }
+.card-category-body small { color: #776d84; font-size: 11px; }
+.card-category-card > svg { flex: 0 0 auto; color: #8368c4; }
+@media (max-width: 950px) { .card-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .card-category-grid { grid-template-columns: 1fr; } .card-library-hero { padding: 18px; gap: 12px; } .card-library-hero-icon { font-size: 42px; } }
