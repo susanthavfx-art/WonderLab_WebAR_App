@@ -42,7 +42,7 @@ import {
 import { currentPage } from "./lib/deployment";
 import { verifyCreatorKey } from "./lib/creator-access";
 import Website from "./components/Website";
-import ShapesLibrary from "./components/ShapesLibrary";
+import TemplateAssetsLibrary from "./components/TemplateAssetsLibrary";
 import StudioCanvas from "./components/StudioCanvas";
 import AnimationTimeline from "./components/AnimationTimeline";
 import CollectionViewer from "./components/CollectionViewer";
@@ -56,12 +56,12 @@ import { LessonCardSheet } from "./components/LessonCards";
 import { EmptyState, IconButton, Logo, Modal } from "./components/UI";
 import {
   getAsset,
+  findAsset,
   MARKER_PLACEHOLDER,
   registerSharedModel,
   sceneObject,
 } from "./lib/assets";
 import { MAX_CARDS, newCard, validateCard } from "./lib/lesson-cards";
-import { findShape } from "./lib/shapes";
 import {
   localRecord,
   resolveResourceUrl,
@@ -146,7 +146,9 @@ function CreateStudio() {
   const activeEntry = getActiveEntry(state);
   const project = getActiveScene(state);
 
-  const [libraryTab, setLibraryTab] = useState("objects");
+  const [libraryTab, setLibraryTab] = useState(() =>
+    getActiveEntry(state)?.templateCategory ? "assets" : "objects",
+  );
   const [inspectorTab, setInspectorTab] = useState("object");
   const [selectedId, setSelectedId] = useState(
     () => getActiveScene(state).objects[0]?.id || null,
@@ -387,7 +389,7 @@ function CreateStudio() {
   }
 
   function addShape(shapeId, model) {
-    const shape = model ? registerSharedModel(model) : findShape(shapeId);
+    const shape = model ? registerSharedModel(model) : findAsset(shapeId);
     if (!shape) return;
     const current = stateRef.current;
     let entry = getActiveEntry(current);
@@ -450,9 +452,9 @@ function CreateStudio() {
     const entry = getActiveEntry(current);
     const p = getActiveScene(current);
     if (!entry || !p.objects.length) {
-      setLibraryTab("shapes");
+      setLibraryTab("assets");
       notify(
-        "Add a shape from the Shapes tab (or upload a GLB) first, then add Lesson boxes for it.",
+        "Choose a Web AR Cards category in Templates and add an asset, or upload a GLB first.",
         "error",
       );
       return;
@@ -1152,11 +1154,11 @@ function CreateStudio() {
           <div className="library-tabs four-tabs">
             <button
               type="button"
-              className={libraryTab === "shapes" ? "active" : ""}
-              onClick={() => setLibraryTab("shapes")}
+              className={libraryTab === "assets" ? "active" : ""}
+              onClick={() => setLibraryTab("assets")}
             >
               <Shapes size={16} />
-              Shapes
+              Assets
             </button>
             <button
               type="button"
@@ -1208,8 +1210,8 @@ function CreateStudio() {
                 <div className="creator-access">
                   <strong>GLB uploads · Monthly creator plan</strong>
                   <small>
-                    Free creators can use Shapes and templates. To upload your
-                    own GLB, contact WonderLab for a monthly plan and enter your
+                    Free creators can use template assets. To upload your own
+                    GLB, contact WonderLab for a monthly plan and enter your
                     access key. Set your Supabase publishable key in Publish
                     &amp; share settings once before activating.
                   </small>
@@ -1276,7 +1278,7 @@ function CreateStudio() {
                     const started = startBlankEntry("ar-card");
                     if (started) {
                       notify(
-                        "Empty AR card ready — add shapes in the Shapes tab.",
+                        "Empty AR card ready — choose a Web AR Cards category in Templates to add assets.",
                       );
                     }
                   }}
@@ -1419,7 +1421,7 @@ function CreateStudio() {
                   >
                     {search
                       ? "Try a different model name."
-                      : "Use the Shapes tab for a free scene, or activate a monthly creator key above to upload GLB files."}
+                      : "Choose a Web AR Cards category for free assets, or activate a creator key above to upload GLB files."}
                   </EmptyState>
                 )}
 
@@ -1433,20 +1435,11 @@ function CreateStudio() {
                 </div>
               </div>
             </>
-          ) : libraryTab === "shapes" ? (
-            <ShapesLibrary
+          ) : libraryTab === "assets" ? (
+            <TemplateAssetsLibrary
+              key={activeEntry?.templateCategory || activeEntry?.id || "new"}
+              categoryId={activeEntry?.templateCategory}
               onAdd={addShape}
-              uploadedModels={state.workspace.entries
-                .filter((entry) => entry.model?.id)
-                .map((entry) => ({
-                  id: `upload-${entry.model.id}`,
-                  name: entry.title,
-                  category: "GLB Model",
-                  file: `uploads/${entry.model.id}.glb`,
-                  height: 1.5,
-                  rotation: [0, 0, 0],
-                  animate: true,
-                }))}
               count={project.objects.length}
             />
           ) : (
@@ -1754,7 +1747,7 @@ function CreateStudio() {
               <p>
                 {project.objects.length
                   ? "Big ideas look good in every dimension."
-                  : "Add a shape or upload a .glb model, then upload a marker image to generate tracking."}
+                  : "Choose a Web AR Cards theme to add a model or PNG, then upload a marker image to generate tracking."}
               </p>
             </div>
 
@@ -2171,10 +2164,11 @@ function CreateStudio() {
           </div>
           <ol className="help-steps-list">
             <li>
-              <strong>1. Shapes tab — Drop ready-made 3D objects:</strong> Tap a
-              cube, tree, rocket or robot to place it on the marker. No GLB
-              upload needed — or open the <strong>Objects</strong> tab to upload
-              your own <code>.glb</code> models.
+              <strong>1. Assets tab — Pick a Web AR Cards theme:</strong> Open
+              Templates → Web AR Cards and choose a category. Its matching
+              models and PNG stickers appear here. No GLB upload needed — or
+              open <strong>Objects</strong> to upload your own <code>.glb</code>{" "}
+              models.
             </li>
             <li>
               <strong>2. Objects tab — Your own GLB models:</strong> Upload{" "}

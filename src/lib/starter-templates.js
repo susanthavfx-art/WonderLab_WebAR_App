@@ -1,4 +1,5 @@
 import { sceneObject } from "./assets";
+import { cardCategory } from "./card-catalog";
 import { newScene } from "./projects";
 import {
   loadWorkspaceState,
@@ -123,5 +124,66 @@ export function useStarter(id) {
     throw new Error(
       "Could not save the template on this device. Check browser storage space.",
     );
+  return next;
+}
+
+// Web AR Cards create an editable category-scoped card. Switching the theme of
+// an existing card preserves its objects and marker; new cards are blank until
+// the creator taps one of that category's 3D models or PNG stickers.
+export function useCardCategory(id, { reuseSelected = false } = {}) {
+  const category = cardCategory(id);
+  if (!category) throw new Error("Card category not found.");
+  const state = loadWorkspaceState();
+  const existing =
+    reuseSelected &&
+    state.workspace.entries.find(
+      (entry) => entry.id === state.workspace.selectedEntryId,
+    );
+  if (reuseSelected && !existing)
+    throw new Error("Select a card in the studio first.");
+  if (existing) {
+    const next = {
+      ...state,
+      workspace: {
+        ...state.workspace,
+        entries: state.workspace.entries.map((entry) =>
+          entry.id === existing.id ? { ...entry, templateCategory: id } : entry,
+        ),
+        updatedAt: new Date().toISOString(),
+      },
+    };
+    if (!saveWorkspaceState(next))
+      throw new Error("Could not save this category on this device.");
+    return next;
+  }
+  if (state.workspace.entries.length >= MAX_FLASHCARDS)
+    throw new Error("Your workspace has reached its 50-card limit.");
+  const scene = newScene(category.title);
+  const entry = {
+    ...newEntry(
+      scene.id,
+      category.title,
+      `card-${crypto.randomUUID()}`,
+      state.workspace.entries.length,
+    ),
+    templateCategory: id,
+  };
+  const next = {
+    ...state,
+    scenes: [...state.scenes, scene],
+    workspace: {
+      ...state.workspace,
+      title: state.workspace.entries.length
+        ? state.workspace.title
+        : category.title,
+      entries: [...state.workspace.entries, entry],
+      selectedEntryId: entry.id,
+      sharedTarget: null,
+      trackerSignature: "",
+      updatedAt: new Date().toISOString(),
+    },
+  };
+  if (!saveWorkspaceState(next))
+    throw new Error("Could not save this card on this device.");
   return next;
 }

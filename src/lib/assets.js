@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { createGLBModel, modelAsset } from "./model-library";
 import { disposeActions } from "./model-actions";
 import { createShape, SHAPE_ASSETS } from "./shapes";
+import { createSticker, STICKER_ASSETS } from "./template-stickers";
 export { tickModel } from "./model-library";
 
 const sharedModels = new Map();
@@ -10,8 +11,17 @@ const sharedModels = new Map();
 // Ready-made shapes and uploaded GLBs share one registry, so every screen that
 // resolves an asset id (studio canvas, Lesson boxes, published AR viewer) can
 // show either kind without special cases.
-SHAPE_ASSETS.forEach((asset) => sharedModels.set(asset.id, asset));
-sharedModels.set("media:video", { id: "media:video", name: "Video", category: "WebM", bg: "#f0ebff", color: "#ffffff", kind: "video" });
+[...SHAPE_ASSETS, ...STICKER_ASSETS].forEach((asset) =>
+  sharedModels.set(asset.id, asset),
+);
+sharedModels.set("media:video", {
+  id: "media:video",
+  name: "Video",
+  category: "WebM",
+  bg: "#f0ebff",
+  color: "#ffffff",
+  kind: "video",
+});
 
 const FALLBACK_ASSET = {
   id: "placeholder",
@@ -62,6 +72,7 @@ export function createAsset(id, tint, definition, video) {
   const asset = getAsset(id, definition);
   if (asset.kind === "glb") return createGLBModel(asset, tint);
   if (asset.kind === "shape") return createShape(asset.shape, tint);
+  if (asset.kind === "sticker") return createSticker(asset);
   const group = new THREE.Group();
   const box = new THREE.Mesh(
     new THREE.BoxGeometry(0.9, 0.9, 0.9),
@@ -129,7 +140,10 @@ export function disposeGroup(group) {
     if (o.geometry) o.geometry.dispose();
     if (o.material) {
       const materials = Array.isArray(o.material) ? o.material : [o.material];
-      materials.forEach((m) => m.dispose());
+      materials.forEach((m) => {
+        if (m.userData?.wonderlabSticker) m.map?.dispose();
+        m.dispose();
+      });
     }
   });
 }

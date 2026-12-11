@@ -35,6 +35,8 @@ test("website routes leave published collection links intact", async () => {
     for (const [hash, expected] of [
       ["", "home"],
       ["#page=templates", "templates"],
+      ["#page=card-categories", "card-categories"],
+      ["#page=card-categories&mode=existing", "card-categories"],
       ["#page=pricing", "pricing"],
       ["#page=how-it-works", "how-it-works"],
       ["#page=studio", "studio"],
