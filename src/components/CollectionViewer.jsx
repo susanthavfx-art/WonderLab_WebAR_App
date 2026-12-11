@@ -45,6 +45,7 @@ import { resolveResourceUrl } from "../lib/local-files";
 import { APP_BASE } from "../lib/deployment";
 import {
   findTheme,
+  hasPhotoboothExperience,
   startParticleOverlay,
   drawThemeFrame,
   drawBanner,
@@ -107,23 +108,9 @@ export default function CollectionViewer() {
 
 function photoboothConfig(collection) {
   const pb = collection.photobooth;
-  if (pb?.enabled) {
-    const theme = findTheme(pb.theme);
-    return { theme, branding: pb.branding || {} };
-  }
-  // Fallback detection: even without explicit photobooth settings, a scene
-  // built for a wall marker (or containing the Christmas tree prop) is a
-  // photobooth. Without this, the AR "Size" defaults to 1× and life-size
-  // props come out tiny (~1 ft) instead of ~6 ft next to a person.
-  const looksLikeBooth = collection.cards.some(
-    (card) =>
-      card.scene?.markerOrientation === "wall" ||
-      card.scene?.objects?.some((o) => o.assetId === "prim:christmas-tree"),
-  );
-  if (looksLikeBooth) {
-    return { theme: findTheme("christmas"), branding: {} };
-  }
-  return null;
+  if (!hasPhotoboothExperience(collection)) return null;
+  const theme = findTheme(pb.theme);
+  return { theme, branding: pb.branding || {} };
 }
 
 // MindAR normalises the marker so 1 AR unit = 1 printed marker-width. The

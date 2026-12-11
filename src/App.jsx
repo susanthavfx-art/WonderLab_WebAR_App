@@ -21,7 +21,6 @@ import {
   Move3D,
   Orbit,
   Play,
-  PersonStanding,
   Plus,
   Printer,
   Redo2,
@@ -43,11 +42,6 @@ import {
 } from "lucide-react";
 import { currentPage } from "./lib/deployment";
 import Website from "./components/Website";
-import {
-  THEMES,
-  defaultPhotoboothSettings,
-  validatePhotoboothSettings,
-} from "./lib/photobooth";
 import ShapesLibrary from "./components/ShapesLibrary";
 import StudioCanvas from "./components/StudioCanvas";
 import AnimationTimeline from "./components/AnimationTimeline";
@@ -69,7 +63,6 @@ import {
 import { MAX_CARDS, newCard, validateCard } from "./lib/lesson-cards";
 import { findShape } from "./lib/shapes";
 import { resolveResourceUrl, saveLocalFile } from "./lib/local-files";
-import { inspectWebM } from "./lib/video-object";
 import { clone, MAX_OBJECTS, newScene, validateScene } from "./lib/projects";
 import {
   createWorkspacePublication,
@@ -150,7 +143,6 @@ function CreateStudio() {
   const [tool, setTool] = useState("select");
   const [grid, setGrid] = useState(true);
   const [markerVisible, setMarkerVisible] = useState(false);
-  const [referencePerson, setReferencePerson] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [saveState, setSaveState] = useState("saved");
   const [busyKind, setBusyKind] = useState("");
@@ -192,15 +184,6 @@ function CreateStudio() {
   }, []);
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
-
-  // Switching to a wall (photobooth) marker reveals the upright marker guide
-  // and the reference person automatically, so sizing is immediate.
-  useEffect(() => {
-    if (project.markerOrientation === "wall") {
-      setMarkerVisible(true);
-      setReferencePerson(true);
-    }
-  }, [project.markerOrientation]);
 
   const replaceState = useCallback((next) => {
     stateRef.current = next;
@@ -445,159 +428,6 @@ function CreateStudio() {
     setPickCardId(null);
     setInspectorTab("object");
     notify(`${shape.name} added. Drag, resize or recolour it.`);
-  }
-
-  function startChristmasPhotobooth() {
-    const current = stateRef.current;
-    let entry = getActiveEntry(current);
-    let base = current;
-    // Use a fresh empty card so the booth gets its own marker + .mind file.
-    if (!entry || (sceneForEntry(entry, base.scenes)?.objects.length ?? 0) > 0) {
-      const started = startBlankEntry("christmas");
-      if (!started) return;
-      base = started.state;
-      entry = started.entry;
-    }
-    const scene = sceneForEntry(entry, base.scenes);
-    if (!scene) {
-      notify("Could not start a photobooth scene.", "error");
-      return;
-    }
-    if (scene.objects.length + 5 > MAX_OBJECTS) {
-      notify("This card is full. Start a new one first.", "error");
-      return;
-    }
-    // Tree centred on the marker. Its object scale + the AR "Size" control
-    // (default 500% for booths) push it to roughly a 6 ft tree next to a person.
-    const tree = sceneObject("prim:christmas-tree", [0, 0, 0], 1.4);
-    const snowman = sceneObject("prim:snowman", [1.7, 0, 0.5], 0.8);
-    const gift1 = sceneObject("prim:gift", [-1.5, 0, 0.5], 0.9);
-    const gift2 = sceneObject("prim:gift", [1.1, 0, -1.0], 0.6, {
-      color: "#2e86c1",
-    });
-    const star = sceneObject("prim:star", [0, 2.6, 0], 0.7, {
-      color: "#f5c531",
-    });
-
-    const history = getHistory(entry.sceneId);
-    history.past.push(clone(scene));
-    if (history.past.length > 50) history.past.shift();
-    history.future = [];
-
-    const nextScene = {
-      ...scene,
-      title: "Photobooth Scene",
-      // The marker goes on a wall / pull-up stand behind the person, so the
-      // tree must stand upright (studio up = real-world up), not lie flat.
-      markerOrientation: "wall",
-      objects: [...scene.objects, tree, snowman, gift1, gift2, star],
-      updatedAt: new Date().toISOString(),
-    };
-
-    // Enable the photobooth with the Christmas theme by default (creators can
-    // switch theme + add branding from the Photobooth settings button).
-    const photobooth = validatePhotoboothSettings({
-      ...defaultPhotoboothSettings(),
-      enabled: true,
-      theme: "christmas",
-    });
-
-    replaceState({
-      ...base,
-      scenes: base.scenes.map((s) =>
-        s.id === nextScene.id ? nextScene : s,
-      ),
-      workspace: {
-        ...base.workspace,
-        title: "AR Event Photobooth",
-        entries: base.workspace.entries.map((e) =>
-          e.id === entry.id ? { ...e, title: "Photobooth Scene" } : e,
-        ),
-        sharedTarget: null,
-        trackerSignature: "",
-        photobooth,
-        updatedAt: new Date().toISOString(),
-      },
-    });
-    setSelectedId(tree.id);
-    setPickCardId(null);
-    setInspectorTab("object");
-    setLibraryOpen(false);
-    setMarkerVisible(true);
-    setReferencePerson(true);
-    notify(
-      "Event photobooth ready! Upright marker + reference person shown. Open Photobooth settings to pick a theme & add your branding.",
-    );
-  }
-
-  function updatePhotobooth(patch) {
-    const current = stateRef.current;
-    const existing =
-      current.workspace.photobooth || defaultPhotoboothSettings();
-    const next = validatePhotoboothSettings({
-      ...existing,
-      ...patch,
-      branding: { ...existing.branding, ...(patch.branding || {}) },
-    });
-    updateWorkspace({ photobooth: next });
-  }
-
-  async function uploadBrandingLogo(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (!/\.(png|jpe?g|webp)$/i.test(file.name)) {
-      notify("Choose a PNG, JPG or WEBP logo.", "error");
-      return;
-    }
-    if (!file.size || file.size > 5 * 1024 * 1024) {
-      notify("Choose a logo under 5 MB.", "error");
-      return;
-    }
-    setBusyKind("logo");
-    try {
-      const record = await saveLocalFile(file, "logo");
-      updatePhotobooth({ branding: { logo: record.ref } });
-      notify("Logo added to your photobooth photos.");
-    } catch (err) {
-      notify(err?.message || "Could not upload logo.", "error");
-    } finally {
-      setBusyKind("");
-    }
-  }
-
-  async function addWebM(event, packedAlpha = false) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (!(packedAlpha ? /\.mp4$/i : /\.webm$/i).test(file.name)) { notify(packedAlpha ? "Choose a packed alpha MP4 file." : "Choose a .webm video file.", "error"); return; }
-    if (!file.size || file.size > 20 * 1024 * 1024) { notify("Choose a non-empty video under 20 MB.", "error"); return; }
-    const originalEntryId = getActiveEntry(stateRef.current)?.id || null;
-    setBusyKind("video");
-    try {
-      const aspect = await inspectWebM(file, packedAlpha);
-      const record = await saveLocalFile(file, "video");
-      let current = stateRef.current;
-      if ((getActiveEntry(current)?.id || null) !== originalEntryId) throw new Error("The selected AR card changed. Please upload the video again.");
-      let entry = getActiveEntry(current);
-      if (!entry) {
-        const started = startBlankEntry("ar-card");
-        if (!started) return;
-        current = started.state;
-        entry = started.entry;
-      }
-      const scene = sceneForEntry(entry, current.scenes);
-      if (!scene || scene.objects.length >= MAX_OBJECTS) throw new Error(`Keep each scene to ${MAX_OBJECTS} objects.`);
-      const object = sceneObject("media:video", [0, 0, 0], 1, { name: file.name.replace(/\.(webm|mp4)$/i, "").slice(0, 35) || "Video", video: { url: record.ref, aspect, ...(packedAlpha ? { layout: "side-by-side-alpha" } : {}) } });
-      const history = getHistory(entry.sceneId);
-      history.past.push(clone(scene));
-      if (history.past.length > 50) history.past.shift();
-      history.future = [];
-      replaceState({ ...current, scenes: current.scenes.map(item => item.id === scene.id ? { ...scene, objects: [...scene.objects, object], updatedAt: new Date().toISOString() } : item) });
-      setSelectedId(object.id); setPickCardId(null); setInspectorTab("object");
-      notify(packedAlpha ? "Alpha MP4 added. Test playback on your target phones." : "WebM added. Transparency depends on your browser and video codec.");
-    } catch (error) { notify(error.message || "Could not add WebM video.", "error"); }
-    finally { setBusyKind(""); }
   }
 
   function addCard(type) {
@@ -1123,17 +953,6 @@ function CreateStudio() {
           <span className="toolbar-divider" />
           <button
             type="button"
-            className={`button secondary photobooth-settings-button ${
-              state.workspace.photobooth?.enabled ? "active" : ""
-            }`}
-            onClick={() => setDialog("photobooth")}
-            title="Theme & photo branding"
-          >
-            <Sparkles size={15} />
-            <span>Photobooth</span>
-          </button>
-          <button
-            type="button"
             className={`button save-button ${saveState === "error" ? "storage-error" : ""}`}
             onClick={() => {
               const ok = saveWorkspaceState(stateRef.current);
@@ -1297,18 +1116,6 @@ function CreateStudio() {
                     onChange={(e) => handleUploadFiles("model", e)}
                   />
                 </label>
-                <label className={`button secondary full webm-upload-btn ${busyKind ? "disabled" : ""}`}>
-                  {busyKind === "video" ? <LoaderCircle size={15} className="spin" /> : <Upload size={15} />}
-                  <span>{busyKind === "video" ? "Loading WebM…" : "Add transparent WebM"}</span>
-                  <input type="file" className="visually-hidden" aria-label="Add transparent WebM" accept=".webm,video/webm" disabled={!!busyKind} onChange={(e) => addWebM(e)} />
-                </label>
-                <label className={`button secondary full webm-upload-btn ${busyKind ? "disabled" : ""}`}>
-                  <Upload size={15} />
-                  <span>Add alpha-packed MP4</span>
-                  <input type="file" className="visually-hidden" aria-label="Add alpha-packed MP4" accept=".mp4,video/mp4" disabled={!!busyKind} onChange={(e) => addWebM(e, true)} />
-                </label>
-                <p className="webm-upload-hint">Alpha-packed MP4: left half colour, right half grayscale alpha (white = visible). Use a converted file, not a normal MP4. Max 20 MB.</p>
-                <p className="webm-upload-hint">Looping WebM (max 20 MB). Tap Play sound on the canvas for audio. Export with alpha; browser support varies.</p>
                 <button
                   type="button"
                   className="button secondary full blank-scene-button"
@@ -1476,7 +1283,6 @@ function CreateStudio() {
           ) : libraryTab === "shapes" ? (
             <ShapesLibrary
               onAdd={addShape}
-              onStartPhotobooth={startChristmasPhotobooth}
               uploadedModels={state.workspace.entries.filter((entry) => entry.model?.id).map((entry) => ({
                 id: `upload-${entry.model.id}`,
                 name: entry.title,
@@ -1714,17 +1520,6 @@ function CreateStudio() {
                 <ScanLine size={17} />
               </IconButton>
               <IconButton
-                label={
-                  referencePerson
-                    ? "Hide reference person"
-                    : "Show reference person (height guide)"
-                }
-                className={referencePerson ? "active" : ""}
-                onClick={() => setReferencePerson(!referencePerson)}
-              >
-                <PersonStanding size={17} />
-              </IconButton>
-              <IconButton
                 label="Reset camera view"
                 onClick={() => canvas.current?.reset()}
               >
@@ -1764,7 +1559,6 @@ function CreateStudio() {
               markerVisible={markerVisible}
               markerImage={activeMarkerImage}
               markerOrientation={project.markerOrientation}
-              referencePerson={referencePerson}
               playing={playing}
               showActions={playing}
               onSoundError={(message) =>
@@ -2291,171 +2085,6 @@ function CreateStudio() {
         </Modal>
       )}
 
-      {dialog === "photobooth" && (
-        <Modal
-          label="Photobooth settings"
-          className="photobooth-modal"
-          onClose={() => setDialog(null)}
-        >
-          <div className="modal-heading">
-            <span className="eyebrow">
-              <Sparkles size={14} /> EVENT PHOTOBOOTH
-            </span>
-            <h2>Theme &amp; photo branding</h2>
-            <p>
-              Pick a seasonal theme and add your client's branding. Every
-              captured photo gets the theme frame, effects, and your logo,
-              event name &amp; date — with "Powered by WonderLab AR" at the
-              bottom.
-            </p>
-          </div>
-
-          <section className="photobooth-section">
-            <strong>1. Theme</strong>
-            <div className="theme-grid">
-              {THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`theme-card ${
-                    (state.workspace.photobooth?.theme || "christmas") === t.id
-                      ? "active"
-                      : ""
-                  }`}
-                  onClick={() => updatePhotobooth({ theme: t.id })}
-                >
-                  <span className="theme-emoji">{t.emoji}</span>
-                  <span>{t.name}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="photobooth-section">
-            <strong>2. Photo branding</strong>
-            <label className="pb-field">
-              <span>Event title</span>
-              <input
-                type="text"
-                maxLength={60}
-                placeholder="e.g. Annual Sales Gala 2026"
-                value={state.workspace.photobooth?.branding?.eventTitle || ""}
-                onChange={(e) =>
-                  updatePhotobooth({ branding: { eventTitle: e.target.value } })
-                }
-              />
-            </label>
-            <label className="pb-field">
-              <span>Company / client name</span>
-              <input
-                type="text"
-                maxLength={60}
-                placeholder="e.g. Acme Corp"
-                value={state.workspace.photobooth?.branding?.companyName || ""}
-                onChange={(e) =>
-                  updatePhotobooth({ branding: { companyName: e.target.value } })
-                }
-              />
-            </label>
-            <label className="pb-field">
-              <span>Event date</span>
-              <input
-                type="text"
-                maxLength={40}
-                placeholder="e.g. 25 December 2026"
-                value={state.workspace.photobooth?.branding?.eventDate || ""}
-                onChange={(e) =>
-                  updatePhotobooth({ branding: { eventDate: e.target.value } })
-                }
-              />
-            </label>
-            <label className="pb-field pb-logo-field">
-              <span>Company logo (PNG/JPG, transparent PNG best)</span>
-              <div className="pb-logo-row">
-                {state.workspace.photobooth?.branding?.logo &&
-                  resolveResourceUrl(
-                    state.workspace.photobooth.branding.logo,
-                  ) && (
-                    <img
-                      className="pb-logo-preview"
-                      src={resolveResourceUrl(
-                        state.workspace.photobooth.branding.logo,
-                      )}
-                      alt="Logo preview"
-                    />
-                  )}
-                <label
-                  className={`button secondary ${busyKind === "logo" ? "disabled" : ""}`}
-                >
-                  {busyKind === "logo" ? (
-                    <LoaderCircle size={15} className="spin" />
-                  ) : (
-                    <Upload size={15} />
-                  )}
-                  <span>
-                    {state.workspace.photobooth?.branding?.logo
-                      ? "Replace logo"
-                      : "Upload logo"}
-                  </span>
-                  <input
-                    type="file"
-                    className="visually-hidden"
-                    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-                    disabled={busyKind === "logo"}
-                    onChange={uploadBrandingLogo}
-                  />
-                </label>
-                {state.workspace.photobooth?.branding?.logo && (
-                  <button
-                    type="button"
-                    className="button secondary"
-                    onClick={() =>
-                      updatePhotobooth({ branding: { logo: null } })
-                    }
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            </label>
-            <label className="pb-toggle">
-              <input
-                type="checkbox"
-                checked={state.workspace.photobooth?.branding?.poweredBy !== false}
-                onChange={(e) =>
-                  updatePhotobooth({ branding: { poweredBy: e.target.checked } })
-                }
-              />
-              <span>Show "Powered by WonderLab AR" on photos</span>
-            </label>
-          </section>
-
-          <div className="workspace-modal-actions">
-            <button
-              type="button"
-              className={`button ${
-                state.workspace.photobooth?.enabled ? "secondary" : "primary"
-              } full`}
-              onClick={() =>
-                updatePhotobooth({
-                  enabled: !state.workspace.photobooth?.enabled,
-                })
-              }
-            >
-              {state.workspace.photobooth?.enabled
-                ? "Disable photobooth"
-                : "Enable photobooth"}
-            </button>
-            <button
-              type="button"
-              className="button primary full"
-              onClick={() => setDialog(null)}
-            >
-              Done
-            </button>
-          </div>
-        </Modal>
-      )}
     </div>
   );
 }

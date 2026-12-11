@@ -578,9 +578,6 @@ export async function createWorkspacePublication(
     });
     (scene.cards || []).forEach((c) => collect(c.media?.url));
   }
-  if (workspace.photobooth?.enabled && workspace.photobooth.branding?.logo) {
-    collect(workspace.photobooth.branding.logo);
-  }
   if (bytes > 250 * 1024 * 1024) {
     throw new Error(
       "Total uploaded files exceed 250 MB. Please optimise large GLB or video files.",
@@ -623,22 +620,6 @@ export async function createWorkspacePublication(
     });
   }
 
-  // Photobooth settings: include the branding logo in the bundle and remap its
-  // reference to the published path so the AR viewer can load it.
-  let photobooth = null;
-  if (workspace.photobooth?.enabled) {
-    photobooth = validatePhotoboothSettings(workspace.photobooth);
-    if (photobooth.branding.logo) {
-      photobooth = {
-        ...photobooth,
-        branding: {
-          ...photobooth.branding,
-          logo: await include(photobooth.branding.logo),
-        },
-      };
-    }
-  }
-
   const manifest = {
     version: 1,
     id,
@@ -646,7 +627,6 @@ export async function createWorkspacePublication(
     mode: "shared",
     target,
     cards,
-    ...(photobooth ? { photobooth } : {}),
   };
   const manifestPath = `public/published/${id}/manifest.json`;
   files[manifestPath] = textBytes(JSON.stringify(manifest, null, 2));
@@ -888,9 +868,6 @@ export async function loadCollectionFromLocation() {
         target: workspace.sharedTarget.ref,
         scene: sceneForEntry(entry, scenes),
       })),
-      ...(workspace.photobooth?.enabled
-        ? { photobooth: validatePhotoboothSettings(workspace.photobooth) }
-        : {}),
     };
   } else {
     if (!id || !UUID.test(id)) {

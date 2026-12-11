@@ -13,7 +13,6 @@ import { localRecord } from "../lib/local-files";
 
 export default function ShapesLibrary({
   onAdd,
-  onStartPhotobooth,
   uploadedModels = [],
   disabled = false,
   count = 0,
@@ -140,20 +139,6 @@ export default function ShapesLibrary({
         <Sparkles size={14} />
         <span>Tap an object to add it to the current scene.</span>
       </div>
-      {onStartPhotobooth && (
-        <button
-          type="button"
-          className="christmas-starter"
-          onClick={onStartPhotobooth}
-          disabled={disabled}
-        >
-          <span className="christmas-starter-emoji">📸</span>
-          <span className="christmas-starter-copy">
-            <strong>Event Photobooth</strong>
-            <small>Big props · theme effects · photo capture + branding</small>
-          </span>
-        </button>
-      )}
       <label className="search-field shapes-search">
         <Search size={16} />
         <input
