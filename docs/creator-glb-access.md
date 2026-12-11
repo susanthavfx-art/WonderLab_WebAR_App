@@ -1,0 +1,17 @@
+# Manual monthly creator GLB access (setup required)
+
+This is **not** automated billing. Free creators can use built-in Shapes and templates. The Objects tab locks **new local GLB uploads** until a creator key is verified by Supabase. Key verification re-runs before each upload batch and fails closed when expired, revoked, offline or unavailable. The key is held only in React memory: refresh requires re-entry. Existing local/published models are not deleted or hidden.
+
+## Deploy on the intended Supabase project
+
+The project's URL is pinned in `src/lib/creator-access.js` to `https://lscayvxbjtjfaszwcpgh.supabase.co`. Do **not** deploy the migration/function to the old `wonderlab.app` project. At the time of implementation this new project was **not available in the connected Supabase account**, so backend deployment and live redemption could not be verified.
+
+1. In project `lscayvxbjtjfaszwcpgh`, run `supabase/migrations/202612110001_creator_glb_keys.sql` using the SQL Editor (or apply via your Supabase deployment tooling). Confirm the table has RLS enabled and **no** anon/authenticated policies or grants.
+2. Deploy `supabase/functions/creator-glb-access/index.ts` as an Edge Function named `creator-glb-access` with **Verify JWT disabled**. The runtime must have Supabase's `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets provided automatically by Supabase. Never place a service-role key in GitHub Pages, Vite env, chat, or browser settings. If the function is unavailable, GLB uploads remain locked.
+3. On the WonderLab site, enter the *same project's* publishable key in **Publish & share → Supabase settings**. It is a public `sb_publishable_*` key, not a paid creator key. Without it, key redemption cannot call the function. The public publishable key may instead be configured with `VITE_SUPABASE_ANON_KEY` at build time.
+4. After independently confirming manual payment, run `node scripts/issue-creator-key.mjs "Customer reference" 30`. Deliver the printed `WL-...` code to the customer privately and run the generated `INSERT` in that project's SQL Editor. The app never stores plaintext keys server-side. Choose a suitable day count for the paid period. Do not paste the code into a public issue or repository. For renewal, set a new `expires_at` for that customer's hash in the SQL Editor or issue a new key after payment; to revoke, set `revoked_at = now()`.
+5. Test with one valid, expired and revoked key on the live origin, then test new GLB uploads, camera preview and publication from a real device. Ensure the Supabase Storage policies and creator authorization are independently reviewed before charging clients.
+
+## Limits and risks
+
+A public GitHub Pages frontend **cannot enforce paid access to local files against a user modifying their own browser**. This implementation locks the official UI and verifies keys against an expiry database, but users can inspect/modify JS, call local IndexedDB APIs, share a code, or download publicly published assets. This is *not* a secure paywall or user-specific subscription system. For enforceable paid server uploads/publishing, implement creator identity and owner-scoped storage, remove anonymous Storage INSERT, and require a server-verified entitlement on each write. Keep the broader launch checklist in `docs/subscription-readiness.md`. A high-entropy code is required because the public verification endpoint has no per-IP throttling; add monitoring and rate limiting for production.

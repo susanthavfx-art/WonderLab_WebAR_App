@@ -11310,3 +11310,21 @@ textarea.text-input {
 .main-nav > a:hover { color:var(--purple); }
 @media (max-width:1050px) { .main-nav > a { font-size:10px; } }
 @media (max-width:760px) { .main-nav > a { display:none; } }
+
+/* Monthly creator key controls (no key is persisted in browser storage). */
+.creator-access {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px;
+  margin-bottom: 9px;
+  border: 1px solid #ded5f0;
+  border-radius: 11px;
+  background: #f9f6ff;
+  font-size: 11px;
+}
+.creator-access small { color: #65577a; line-height: 1.35; }
+.creator-access .creator-access-active { display: flex; align-items: center; gap: 4px; color: #227549; }
+.creator-access form { display: flex; flex-wrap: wrap; gap: 6px; }
+.creator-access input { flex: 1 1 140px; min-width: 0; padding: 8px; border: 1px solid #c8b8ee; border-radius: 7px; font: inherit; }
+.creator-access form button { flex: 0 0 auto; padding: 8px; font-size: 11px; }
