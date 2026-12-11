@@ -233,7 +233,7 @@ export function entryStatus(entry, scenes) {
 export function workspaceProblems(workspace, scenes) {
   if (!workspace?.entries?.length) {
     return [
-      "Upload at least one GLB model (Objects tab), marker image, and .mind file (Markers tab).",
+      "Add a shape or GLB model (Objects tab), then upload a marker image (Markers tab). Its .mind tracking file is generated automatically.",
     ];
   }
   const issues = [];
@@ -258,7 +258,9 @@ export function workspaceProblems(workspace, scenes) {
       );
     }
     if (!status.mindReady) {
-      issues.push(`${entry.title}: upload "${stem}.mind" in the Markers tab.`);
+      issues.push(
+        `${entry.title}: tracking file missing. Re-upload the marker image to generate it, or upload "${stem}.mind" manually.`,
+      );
     }
     for (const object of scene.objects) {
       for (const action of object.actions || []) {

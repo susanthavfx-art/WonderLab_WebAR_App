@@ -11,6 +11,7 @@ Three small local browser-only adaptations are made to the distributed bundles:
 1. Save the bound resize handler as `_boundResize` so the viewer can remove it on exit.
 2. Forward errors from the asynchronous AR setup into the outer promise rather than leaving it unresolved.
 3. Replace the unreachable Node-only `node-fetch` fallback reference with the browser's global fetch to avoid Vite scanning an unneeded server dependency.
+4. In the bundled MindAR image compiler, reject tracking-worker errors and terminate its worker after compilation, so a failed marker does not leave the studio waiting forever. WonderLab now uses this bundled browser compiler to create one `.mind` file for each uploaded marker image.
 
 The viewer supplies its own camera-start wrapper to preserve permission errors, handle cancellation and stop pending streams safely. It cleans up rendering and tracking on exit. These changes do not replace the marker detector with simulated tracking.
 

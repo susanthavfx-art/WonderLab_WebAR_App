@@ -55113,9 +55113,18 @@ class DY extends LY {
   compileTrack({ progressCallback: t, targetImages: e, basePercent: s }) {
     return new Promise((o, r) => {
       const i = new WY();
+      i.onerror = (a) => {
+        i.terminate();
+        r(new Error(a.message || "MindAR tracking worker failed."));
+      };
       i.onmessage = (a) => {
-        a.data.type === "progress" ? t(s + a.data.percent * s / 100) : a.data.type === "compileDone" && o(a.data.list);
-      }, i.postMessage({ type: "compile", targetImages: e });
+        if (a.data.type === "progress") t(s + a.data.percent * s / 100);
+        if (a.data.type === "compileDone") {
+          i.terminate();
+          o(a.data.list);
+        }
+      };
+      i.postMessage({ type: "compile", targetImages: e });
     });
   }
 }

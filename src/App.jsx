@@ -63,6 +63,7 @@ import {
 import { MAX_CARDS, newCard, validateCard } from "./lib/lesson-cards";
 import { findShape } from "./lib/shapes";
 import { resolveResourceUrl, saveLocalFile } from "./lib/local-files";
+import { compileMarkerTarget } from "./lib/marker-compiler";
 import { clone, MAX_OBJECTS, newScene, validateScene } from "./lib/projects";
 import {
   createWorkspacePublication,
@@ -98,11 +99,18 @@ export default function App() {
     const params = new URLSearchParams(window.location.hash.slice(1));
     // Draft camera previews stay local. Turn on the gate only after the account
     // backend is configured; existing public bundles are not paywalled.
-    const gate = params.get("draft") !== "1" && (import.meta.env.VITE_VISITOR_ACCOUNTS === "true" || params.get("visitor") === "1");
+    const gate =
+      params.get("draft") !== "1" &&
+      (import.meta.env.VITE_VISITOR_ACCOUNTS === "true" ||
+        params.get("visitor") === "1");
     const viewer = <CollectionViewer key={location} />;
     const formUrl = import.meta.env.VITE_VISITOR_FORM_URL;
     if (params.get("draft") !== "1" && formUrl) {
-      return <SheetVisitorGate key={location} formUrl={formUrl} params={params}>{viewer}</SheetVisitorGate>;
+      return (
+        <SheetVisitorGate key={location} formUrl={formUrl} params={params}>
+          {viewer}
+        </SheetVisitorGate>
+      );
     }
     return gate ? <VisitorGate key={location}>{viewer}</VisitorGate> : viewer;
   }
@@ -146,6 +154,7 @@ function CreateStudio() {
   const [playing, setPlaying] = useState(false);
   const [saveState, setSaveState] = useState("saved");
   const [busyKind, setBusyKind] = useState("");
+  const [markerProgress, setMarkerProgress] = useState("");
   const [previewBusy, setPreviewBusy] = useState("");
   const [dialog, setDialog] = useState(null);
   const [previewCard, setPreviewCard] = useState(null);
@@ -254,9 +263,7 @@ function CreateStudio() {
     };
     replaceState({
       ...current,
-      scenes: current.scenes.map((s) =>
-        s.id === oldScene.id ? nextScene : s,
-      ),
+      scenes: current.scenes.map((s) => (s.id === oldScene.id ? nextScene : s)),
     });
   }
 
@@ -422,7 +429,9 @@ function CreateStudio() {
     };
     replaceState({
       ...base,
-      scenes: scenes.map((item) => (item.id === nextScene.id ? nextScene : item)),
+      scenes: scenes.map((item) =>
+        item.id === nextScene.id ? nextScene : item,
+      ),
     });
     setSelectedId(object.id);
     setPickCardId(null);
@@ -538,9 +547,7 @@ function CreateStudio() {
     const entries = current.workspace.entries.filter(
       (item) => item.id !== entryToRemove.id,
     );
-    const scenes = current.scenes.filter(
-      (s) => s.id !== entryToRemove.sceneId,
-    );
+    const scenes = current.scenes.filter((s) => s.id !== entryToRemove.sceneId);
     historyMap.current.delete(entryToRemove.sceneId);
     const nextSelectedId =
       current.workspace.selectedEntryId === entryToRemove.id
@@ -632,14 +639,35 @@ function CreateStudio() {
     }
 
     setBusyKind(kind);
+    setMarkerProgress("");
     const saved = [];
     const errors = [];
     try {
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
         try {
+          const record = await saveLocalFile(file, kind);
+          let generatedTarget = null;
+          if (kind === "marker") {
+            try {
+              setMarkerProgress(
+                `Compiling ${index + 1}/${files.length}: ${file.name} (0%)`,
+              );
+              const mindFile = await compileMarkerTarget(file, (percent) => {
+                setMarkerProgress(
+                  `Compiling ${index + 1}/${files.length}: ${file.name} (${percent}%)`,
+                );
+              });
+              generatedTarget = await saveLocalFile(mindFile, "target");
+            } catch (err) {
+              errors.push(
+                `${file.name}: marker saved, but tracking compilation failed (${err.message}). Try another detailed image or upload a .mind file manually.`,
+              );
+            }
+          }
           saved.push({
             file,
-            record: await saveLocalFile(file, kind),
+            record,
+            generatedTarget,
             key: filenameKey(file.name),
           });
         } catch (err) {
@@ -659,14 +687,18 @@ function CreateStudio() {
 
       let attachedTitle = "";
       let attachedOnce = false;
-      for (const { file, record, key } of saved) {
+      for (const { file, record, generatedTarget, key } of saved) {
         let item = entries.find((candidate) => entryFileKey(candidate) === key);
         let scene = item && sceneForEntry(item, scenes);
 
         // Marker images and .mind files can be given any filename when the
         // active AR card is still waiting for that piece — that is what makes
         // ready-made shape scenes work without renaming files to match a GLB.
-        if (!item && !attachedOnce && (kind === "marker" || kind === "target")) {
+        if (
+          !item &&
+          !attachedOnce &&
+          (kind === "marker" || kind === "target")
+        ) {
           const active = entries.find(
             (candidate) => candidate.id === current.workspace.selectedEntryId,
           );
@@ -738,6 +770,9 @@ function CreateStudio() {
           if (focusEntryId === item.id) focusObjectId = object.id;
         } else if (kind === "marker") {
           item.marker = record;
+          // Never retain a target compiled from an older, different image.
+          item.sourceMind = generatedTarget;
+          item.sourceTargetIndex = generatedTarget ? 0 : null;
           focusEntryId ||= item.id;
         } else if (kind === "target") {
           item.sourceMind = record;
@@ -788,6 +823,7 @@ function CreateStudio() {
       notify(err?.message || "Could not upload files.", "error");
     } finally {
       setBusyKind("");
+      setMarkerProgress("");
     }
   }
 
@@ -860,7 +896,11 @@ function CreateStudio() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <a className="brand-button" aria-label="WonderLab home" href="#page=home">
+        <a
+          className="brand-button"
+          aria-label="WonderLab home"
+          href="#page=home"
+        >
           <Logo />
           <span className="brand-descriptor">A SPACE TO CREATE</span>
         </a>
@@ -957,7 +997,8 @@ function CreateStudio() {
             onClick={() => {
               const ok = saveWorkspaceState(stateRef.current);
               setSaveState(ok ? "saved" : "error");
-              if (ok) notify("All models and lesson boxes saved on this device.");
+              if (ok)
+                notify("All models and lesson boxes saved on this device.");
             }}
           >
             {saveState === "saving" ? (
@@ -1228,7 +1269,7 @@ function CreateStudio() {
                                 title={
                                   status.ready
                                     ? "Model, marker & .mind matched"
-                                    : "Upload matching marker & .mind in Markers tab"
+                                    : "Upload a marker image in Markers tab"
                                 }
                               >
                                 {status.ready ? <Check size={11} /> : "!"}
@@ -1283,22 +1324,25 @@ function CreateStudio() {
           ) : libraryTab === "shapes" ? (
             <ShapesLibrary
               onAdd={addShape}
-              uploadedModels={state.workspace.entries.filter((entry) => entry.model?.id).map((entry) => ({
-                id: `upload-${entry.model.id}`,
-                name: entry.title,
-                category: "GLB Model",
-                file: `uploads/${entry.model.id}.glb`,
-                height: 1.5,
-                rotation: [0, 0, 0],
-                animate: true,
-              }))}
+              uploadedModels={state.workspace.entries
+                .filter((entry) => entry.model?.id)
+                .map((entry) => ({
+                  id: `upload-${entry.model.id}`,
+                  name: entry.title,
+                  category: "GLB Model",
+                  file: `uploads/${entry.model.id}.glb`,
+                  height: 1.5,
+                  rotation: [0, 0, 0],
+                  animate: true,
+                }))}
               count={project.objects.length}
             />
           ) : (
             <div className="library-scroll marker-library">
               <p className="panel-description">
-                Upload marker images and compiled <code>.mind</code> files using
-                the <strong>same filename</strong> as each GLB model.
+                Upload a marker image to create its tracking <code>.mind</code>{" "}
+                file automatically. Match the image filename to its GLB model,
+                or select a card first.
               </p>
 
               <div className="marker-upload-stack">
@@ -1312,8 +1356,8 @@ function CreateStudio() {
                   )}
                   <span>
                     {busyKind === "marker"
-                      ? "Uploading markers…"
-                      : "Upload marker images"}
+                      ? markerProgress || "Preparing marker images…"
+                      : "Upload marker images & create tracking files"}
                   </span>
                   <input
                     type="file"
@@ -1337,7 +1381,7 @@ function CreateStudio() {
                   <span>
                     {busyKind === "target"
                       ? "Reading .mind files…"
-                      : "Upload .mind files"}
+                      : "Upload .mind files (optional)"}
                   </span>
                   <input
                     type="file"
@@ -1353,11 +1397,18 @@ function CreateStudio() {
 
               <div className="same-name-hint">
                 <strong>Auto-matched by filename</strong>
-                <small>e.g. stegosaurus.glb + stegosaurus.jpg + stegosaurus.mind</small>
+                <small>
+                  e.g. stegosaurus.glb + stegosaurus.jpg — .mind is generated on
+                  this device. Existing .mind files can still be uploaded
+                  manually.
+                </small>
               </div>
 
               {state.workspace.entries.length > 0 ? (
-                <div className="my-markers" aria-label="Uploaded markers and targets">
+                <div
+                  className="my-markers"
+                  aria-label="Uploaded markers and targets"
+                >
                   <span className="field-label">
                     MATCHED CARDS ({state.workspace.entries.length})
                   </span>
@@ -1400,10 +1451,9 @@ function CreateStudio() {
                             </span>
                             {(!status.markerReady || !status.mindReady) && (
                               <small className="match-hint">
-                                Select this card, then upload any marker image
-                                and .mind file — or use{" "}
-                                {entryFileKey(item)}.jpg + {entryFileKey(item)}
-                                .mind
+                                {status.markerReady
+                                  ? "Tracking file missing. Upload a .mind file or re-upload the image to retry compilation."
+                                  : `Select this card and upload an image, or name it ${entryFileKey(item)}.jpg to auto-match.`}
                               </small>
                             )}
                           </span>
@@ -1460,8 +1510,7 @@ function CreateStudio() {
                 </div>
               ) : (
                 <EmptyState icon={ScanLine} title="No markers uploaded yet">
-                  Upload your marker images (.jpg / .png) and compiled .mind
-                  files above.
+                  Upload a marker image (.jpg / .png / .webp) above. Its .mind tracking file is created automatically.
                 </EmptyState>
               )}
 
@@ -1562,7 +1611,12 @@ function CreateStudio() {
               playing={playing}
               showActions={playing}
               onSoundError={(message) =>
-                notify(typeof message === "string" ? message : "This sound could not play. Check the audio file.", "error")
+                notify(
+                  typeof message === "string"
+                    ? message
+                    : "This sound could not play. Check the audio file.",
+                  "error",
+                )
               }
               cards={cards}
               cardMode="edit"
@@ -1593,7 +1647,7 @@ function CreateStudio() {
               <p>
                 {project.objects.length
                   ? "Big ideas look good in every dimension."
-                  : "Upload your .glb models in Objects, then match markers & .mind files."}
+                  : "Add a shape or upload a .glb model, then upload a marker image to generate tracking."}
               </p>
             </div>
 
@@ -1642,7 +1696,7 @@ function CreateStudio() {
                   <Printer size={11} />
                   {activeStatus?.ready
                     ? "Ready to publish"
-                    : "Upload marker & .mind"}
+                    : "Upload marker image"}
                   <ChevronRight size={11} />
                 </button>
               </div>
@@ -1659,8 +1713,13 @@ function CreateStudio() {
             key={selectedObject?.id || "none"}
             object={selectedObject}
             playing={playing}
-            onPlay={() => { setPlaying(!playing); setTool("select"); }}
-            update={(patch) => selectedObject && updateObject(selectedObject.id, patch)}
+            onPlay={() => {
+              setPlaying(!playing);
+              setTool("select");
+            }}
+            update={(patch) =>
+              selectedObject && updateObject(selectedObject.id, patch)
+            }
           />
 
           <div className="canvas-bottom">
@@ -1999,8 +2058,7 @@ function CreateStudio() {
             </span>
             <h2>One workspace. One QR code.</h2>
             <p>
-              Match your models, markers, and <code>.mind</code> files
-              automatically by filename.
+              Match your model and marker by filename. WonderLab generates the tracking <code>.mind</code> file for you.
             </p>
           </div>
           <ol className="help-steps-list">
@@ -2012,9 +2070,8 @@ function CreateStudio() {
             </li>
             <li>
               <strong>2. Objects tab — Your own GLB models:</strong> Upload{" "}
-              <code>.glb</code> files (for example{" "}
-              <code>stegosaurus.glb</code>). Click any card to open its own
-              scene.
+              <code>.glb</code> files (for example <code>stegosaurus.glb</code>
+              ). Click any card to open its own scene.
             </li>
             <li>
               <strong>3. Lesson tab — Add details per scene:</strong> Add Text,
@@ -2023,17 +2080,17 @@ function CreateStudio() {
               boxes!
             </li>
             <li>
-              <strong>4. Markers tab — Upload markers &amp; .mind files:</strong>{" "}
-              Select a card and upload any marker image plus a compiled{" "}
-              <code>.mind</code> file, or use matching names like{" "}
-              <code>stegosaurus.jpg</code> + <code>stegosaurus.mind</code>. They
-              pair automatically!
+              <strong>
+                4. Markers tab — Upload marker images:
+              </strong>{" "}
+              Select a card and upload its image, or use a matching name like{" "}
+              <code>stegosaurus.jpg</code>. WonderLab creates the <code>.mind</code> file automatically. You can still upload an existing .mind file if needed.
             </li>
             <li>
               <strong>5. Publish &amp; share — Single QR Code:</strong> Click{" "}
-              <strong>Publish &amp; share</strong> and the whole bundle is
-              saved into a <strong>new Supabase folder</strong>{" "}
-              (<code>ar-published/published/&lt;new-id&gt;/</code>) while one QR
+              <strong>Publish &amp; share</strong> and the whole bundle is saved
+              into a <strong>new Supabase folder</strong> (
+              <code>ar-published/published/&lt;new-id&gt;/</code>) while one QR
               code is generated. Scanning that QR opens the AR camera directly
               and recognizes all your markers — no GitHub upload needed. The ZIP
               stays available as a backup.
@@ -2050,10 +2107,7 @@ function CreateStudio() {
       )}
 
       {dialog === "workspace" && (
-        <Modal
-          label="Workspace settings"
-          onClose={() => setDialog(null)}
-        >
+        <Modal label="Workspace settings" onClose={() => setDialog(null)}>
           <div className="modal-heading">
             <span className="eyebrow">
               <Sparkles size={14} /> CREATOR SPACE
@@ -2084,7 +2138,6 @@ function CreateStudio() {
           </div>
         </Modal>
       )}
-
     </div>
   );
 }
