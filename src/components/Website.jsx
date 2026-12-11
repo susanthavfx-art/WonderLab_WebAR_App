@@ -116,7 +116,7 @@ export default function Website({ page }) {
                     className="site-button site-button-dark"
                     href={link("studio")}
                   >
-                    Start creating for free <ArrowUpRight size={18} />
+                    Open WonderLab studio <ArrowUpRight size={18} />
                   </a>
                   <a
                     className="site-button site-button-light"
@@ -346,24 +346,25 @@ export default function Website({ page }) {
         <main className="site-section site-inner-page">
           <span className="site-kicker">CLEAR & SIMPLE</span>
           <h1>
-            Create freely.
+            A plan for every idea.
             <br />
-            <em>Grow thoughtfully.</em>
+            <em>Coming soon.</em>
           </h1>
           <p className="site-lead">
-            WonderLab is currently a free, browser-based creative tool. There
-            are no paid plans or checkout on this site.
+            Monthly subscriptions are planned, but payments and subscriber
+            access are not available yet. The studio is currently in open
+            preview.
           </p>
           <div className="site-pricing">
             <div className="price-card">
-              <span className="site-kicker">WONDERLAB STUDIO</span>
-              <h2>Free to create</h2>
+              <span className="site-kicker">CURRENT ACCESS</span>
+              <h2>Open preview</h2>
               <div className="price">
-                $0 <small>/ to use the editor</small>
+                $0 <small>/ during preview</small>
               </div>
               <p>
-                Explore the studio, create scenes and prepare AR projects on
-                your device.
+                Try the studio today. This is not a subscription or a promise of
+                a permanent free plan.
               </p>
               <ul>
                 {[

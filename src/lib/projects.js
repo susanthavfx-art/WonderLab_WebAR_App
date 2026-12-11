@@ -41,8 +41,7 @@ export function newScene(title = "New model") {
     objects: [],
     cards: [],
     // "flat" = marker lies on a table/floor (objects stand up off it).
-    // "wall" = marker is vertical on a wall/pull-up stand behind a person
-    // (a Christmas photobooth): objects stand up from the marker's bottom edge.
+    // "wall" is retained for older scenes with upright markers.
     markerOrientation: "flat",
     updatedAt: new Date().toISOString(),
   };

@@ -3556,57 +3556,6 @@ input::-webkit-inner-spin-button {
   background: rgba(111, 208, 122, 0.45);
 }
 
-/* Christmas photobooth quick-start button in the Shapes toolbox */
-.christmas-starter {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  border-radius: 14px;
-  border: 1px solid rgba(245, 207, 116, 0.55);
-  background: linear-gradient(120deg, #14422a, #1f5d33 60%, #2f7b46);
-  color: #ffe9b3;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(20, 50, 30, 0.28);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-.christmas-starter:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 9px 24px rgba(20, 50, 30, 0.36);
-}
-.christmas-starter:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.christmas-starter-emoji {
-  font-size: 26px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
-}
-.christmas-starter-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.christmas-starter-copy strong {
-  font-size: 14px;
-  font-weight: 700;
-}
-.christmas-starter-copy small {
-  font-size: 11px;
-  color: #cfe6d6;
-}
-
-/* Photobooth settings button in toolbar */
-.photobooth-settings-button.active {
-  background: #f2edff;
-  border-color: #9878e2;
-  color: #6a4cc4;
-}
-
 /* Photobooth settings modal */
 .photobooth-modal .modal-heading {
   margin-bottom: 14px;
@@ -11346,8 +11295,6 @@ textarea.text-input {
 .group-model-picker label { display: flex; align-items: center; gap: 6px; padding: 5px 0; color: #5b4c68; font-size: 11px; overflow-wrap: anywhere; }
 .group-model-picker input { accent-color: #7655b0; }
 .group-error { color: #ab3852; font-size: 11px; margin: 0 0 10px; }
-.webm-upload-btn { margin-top: 8px; cursor: pointer; }
-.webm-upload-hint { margin: 6px 2px 8px; font-size: 10px; line-height: 1.45; color: #887b96; }
 
 .video-sound-controls { position: absolute; z-index: 20; right: 16px; bottom: 16px; max-width: min(270px, 70%); max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
 .video-sound-controls button { display: flex; align-items: center; gap: 7px; max-width: 100%; border: 1px solid #ded4ec; border-radius: 9px; background: #fffefaed; color: #604682; padding: 8px 10px; font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 12px #3f2c571c; }

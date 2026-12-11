@@ -175,6 +175,12 @@ export function validatePhotoboothSettings(input) {
   };
 }
 
+// Only previously published collections with explicit booth settings retain
+// the legacy booth viewer. A wall marker or festive shape alone is ordinary AR.
+export function hasPhotoboothExperience(collection) {
+  return collection?.photobooth?.enabled === true;
+}
+
 export function isPhotoboothEnabled(settings) {
   return !!settings?.enabled;
 }

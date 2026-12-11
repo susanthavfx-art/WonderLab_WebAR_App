@@ -1,6 +1,6 @@
 # WonderLab Studio — WebAR Creator
 
-A WebAR website with a home page, editable starter templates, how-it-works guide, pricing information and contact page, alongside the existing **Create** workspace. Multi-marker AR experiences share **one QR code**.
+A WebAR website with a home page, editable starter templates, how-it-works guide, pricing information and contact page, alongside the existing **Create** workspace. Multi-marker AR experiences share **one QR code**. Monthly subscriptions are **not implemented**; see [the SaaS launch checklist](docs/subscription-readiness.md) before selling access.
 
 Navigate with `#page=home`, `#page=templates`, `#page=how-it-works`, `#page=pricing`, `#page=contact` or `#page=studio`. Published `#page=collection&p=<id>` links still route to the AR viewer, but publications stored only in the former project are **not migrated** and older QR codes without a storage hint may not resolve until their files are copied to the new bucket or hosted on the website. Templates add editable scenes to the current locally saved workspace; they do **not** include tracking markers or publish automatically. New QR links include the public storage location (not credentials) so a custom Supabase bucket can be found on a different phone; visitor links without a storage hint now look in the new default bucket.
 
@@ -206,14 +206,6 @@ paywall.
 For the script's mocked validation and duplicate-save tests, run
 `node --test tests/sheet-visitor.test.mjs`.
 
-### Transparent video for iPhone and Android
+### Removed studio options
 
-For better cross-device compatibility, the Objects toolbox has **Add alpha-packed MP4**. This expects an H.264 MP4 whose left half is the colour image and whose right half is the matching grayscale alpha mask (white is opaque, black transparent). The audio track can be AAC. Ordinary MP4 files do not have this layout and should not be uploaded using this button. The video is initially muted; tap **Play sound** to hear it.
-
-To convert an alpha-bearing **VP9 WebM** using a local FFmpeg build with libvpx, libx264 and AAC support:
-
-```sh
-scripts/pack-alpha-video.sh input-alpha.webm output-packed.mp4
-```
-
-The script scales each half to at most 960×540 and packs both halves into one MP4, preserving audio if present. Verify alpha was exported in the original file and keep the resulting upload under 20 MB. Upload the MP4 using **Add alpha-packed MP4**, remove the older WebM object, and publish again. Playback, codecs and WebGL still vary by device; test on the intended phones.
+Event Photobooth, the reference-person height guide, and the transparent WebM / alpha-packed MP4 object upload buttons are no longer available to creators. Existing locally saved scenes and already published collections are **not deleted**. Legacy booth manifests and video objects can still be viewed so existing QR experiences are not intentionally broken. New draft/publish bundles do not carry legacy photobooth settings, even if an old browser workspace still contains them. Lesson-box audio/video uploads and ordinary 3D model uploads remain available.

@@ -97,36 +97,3 @@ export function createVideoObject(data) {
   });
   return group;
 }
-
-// Check that the selected browser can at least decode the uploaded video.
-export function inspectWebM(file, packedAlpha = false) {
-  return new Promise((resolve, reject) => {
-    const video = document.createElement("video");
-    const url = URL.createObjectURL(file);
-    const timer = setTimeout(
-      () => finish(new Error("Could not read the WebM video.")),
-      15000,
-    );
-    function finish(error) {
-      clearTimeout(timer);
-      video.onloadedmetadata = video.onerror = null;
-      const aspect = video.videoWidth / video.videoHeight;
-      video.removeAttribute("src");
-      video.load();
-      URL.revokeObjectURL(url);
-      if (error || !Number.isFinite(aspect) || !aspect)
-        reject(error || new Error("The WebM has no video track."));
-      else
-        resolve(Math.max(0.1, Math.min(8, packedAlpha ? aspect / 2 : aspect)));
-    }
-    video.onloadedmetadata = () => finish();
-    video.onerror = () =>
-      finish(
-        new Error(
-          "This video cannot be decoded by your browser. Check its format and codec.",
-        ),
-      );
-    video.preload = "metadata";
-    video.src = url;
-  });
-}
