@@ -11,7 +11,6 @@ import {
   CircleHelp,
   CloudOff,
   FileImage,
-  FileScan,
   Grid2X2,
   Layers,
   LoaderCircle,
@@ -62,7 +61,11 @@ import {
 } from "./lib/assets";
 import { MAX_CARDS, newCard, validateCard } from "./lib/lesson-cards";
 import { findShape } from "./lib/shapes";
-import { resolveResourceUrl, saveLocalFile } from "./lib/local-files";
+import {
+  localRecord,
+  resolveResourceUrl,
+  saveLocalFile,
+} from "./lib/local-files";
 import { compileMarkerTarget } from "./lib/marker-compiler";
 import { clone, MAX_OBJECTS, newScene, validateScene } from "./lib/projects";
 import {
@@ -639,37 +642,13 @@ function CreateStudio() {
     }
 
     setBusyKind(kind);
-    setMarkerProgress("");
     const saved = [];
     const errors = [];
     try {
-      for (const [index, file] of files.entries()) {
+      for (const file of files) {
         try {
           const record = await saveLocalFile(file, kind);
-          let generatedTarget = null;
-          if (kind === "marker") {
-            try {
-              setMarkerProgress(
-                `Compiling ${index + 1}/${files.length}: ${file.name} (0%)`,
-              );
-              const mindFile = await compileMarkerTarget(file, (percent) => {
-                setMarkerProgress(
-                  `Compiling ${index + 1}/${files.length}: ${file.name} (${percent}%)`,
-                );
-              });
-              generatedTarget = await saveLocalFile(mindFile, "target");
-            } catch (err) {
-              errors.push(
-                `${file.name}: marker saved, but tracking compilation failed (${err.message}). Try another detailed image or upload a .mind file manually.`,
-              );
-            }
-          }
-          saved.push({
-            file,
-            record,
-            generatedTarget,
-            key: filenameKey(file.name),
-          });
+          saved.push({ file, record, key: filenameKey(file.name) });
         } catch (err) {
           errors.push(`${file.name}: ${err.message}`);
         }
@@ -687,7 +666,7 @@ function CreateStudio() {
 
       let attachedTitle = "";
       let attachedOnce = false;
-      for (const { file, record, generatedTarget, key } of saved) {
+      for (const { file, record, key } of saved) {
         let item = entries.find((candidate) => entryFileKey(candidate) === key);
         let scene = item && sceneForEntry(item, scenes);
 
@@ -771,8 +750,8 @@ function CreateStudio() {
         } else if (kind === "marker") {
           item.marker = record;
           // Never retain a target compiled from an older, different image.
-          item.sourceMind = generatedTarget;
-          item.sourceTargetIndex = generatedTarget ? 0 : null;
+          item.sourceMind = null;
+          item.sourceTargetIndex = null;
           focusEntryId ||= item.id;
         } else if (kind === "target") {
           item.sourceMind = record;
@@ -783,7 +762,7 @@ function CreateStudio() {
       }
 
       const nextSelectedEntryId =
-        kind === "model" && focusEntryId
+        (kind === "model" || kind === "marker") && focusEntryId
           ? focusEntryId
           : current.workspace.selectedEntryId || focusEntryId;
 
@@ -821,6 +800,58 @@ function CreateStudio() {
       }
     } catch (err) {
       notify(err?.message || "Could not upload files.", "error");
+    } finally {
+      setBusyKind("");
+    }
+  }
+
+  async function createMindFile() {
+    const snapshot = stateRef.current;
+    const entry = getActiveEntry(snapshot);
+    const marker = entry?.marker && localRecord(entry.marker.ref);
+    if (!entry || marker?.kind !== "marker") {
+      notify("Select a card with an uploaded marker image first.", "error");
+      return;
+    }
+    setBusyKind("compile");
+    setMarkerProgress(`Creating .mind for ${entry.title} (0%)`);
+    try {
+      const image = new File([marker.blob], marker.name, { type: marker.type });
+      const mindFile = await compileMarkerTarget(image, (percent) => {
+        setMarkerProgress(`Creating .mind for ${entry.title} (${percent}%)`);
+      });
+      const target = await saveLocalFile(mindFile, "target");
+      const current = stateRef.current;
+      // A removed/replaced marker must never receive tracking data from an
+      // older image, even if the user changed cards while compiling.
+      if (
+        !current.workspace.entries.some(
+          (item) => item.id === entry.id && item.marker?.id === marker.id,
+        )
+      ) {
+        notify("Marker changed while generating. Please try again.", "error");
+        return;
+      }
+      replaceState({
+        ...current,
+        workspace: {
+          ...current.workspace,
+          entries: current.workspace.entries.map((item) =>
+            item.id === entry.id
+              ? { ...item, sourceMind: target, sourceTargetIndex: 0 }
+              : item,
+          ),
+          sharedTarget: null,
+          trackerSignature: "",
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      notify(`${entry.title}: .mind tracking file created and saved.`);
+    } catch (err) {
+      notify(
+        `${entry.title}: could not create .mind file. ${err.message}`,
+        "error",
+      );
     } finally {
       setBusyKind("");
       setMarkerProgress("");
@@ -1340,9 +1371,9 @@ function CreateStudio() {
           ) : (
             <div className="library-scroll marker-library">
               <p className="panel-description">
-                Upload a marker image to create its tracking <code>.mind</code>{" "}
-                file automatically. Match the image filename to its GLB model,
-                or select a card first.
+                Upload a marker image, select its card, then click{" "}
+                <strong>Create .mind file</strong>. The tracking file is
+                generated and saved on this device.
               </p>
 
               <div className="marker-upload-stack">
@@ -1356,8 +1387,8 @@ function CreateStudio() {
                   )}
                   <span>
                     {busyKind === "marker"
-                      ? markerProgress || "Preparing marker images…"
-                      : "Upload marker images & create tracking files"}
+                      ? "Uploading markers…"
+                      : "Upload marker images"}
                   </span>
                   <input
                     type="file"
@@ -1370,37 +1401,31 @@ function CreateStudio() {
                   />
                 </label>
 
-                <label
-                  className={`button secondary full marker-mind-button ${busyKind ? "disabled" : ""}`}
+                <button
+                  type="button"
+                  className="button secondary full marker-mind-button"
+                  disabled={!!busyKind || !activeStatus?.markerReady}
+                  onClick={createMindFile}
                 >
-                  {busyKind === "target" ? (
+                  {busyKind === "compile" ? (
                     <LoaderCircle size={15} className="spin" />
                   ) : (
-                    <FileScan size={15} />
+                    <FileImage size={15} />
                   )}
                   <span>
-                    {busyKind === "target"
-                      ? "Reading .mind files…"
-                      : "Upload .mind files (optional)"}
+                    {busyKind === "compile"
+                      ? markerProgress
+                      : "Create .mind file"}
                   </span>
-                  <input
-                    type="file"
-                    className="visually-hidden"
-                    aria-label="Upload mind files"
-                    accept=".mind,application/octet-stream"
-                    multiple
-                    disabled={!!busyKind}
-                    onChange={(e) => handleUploadFiles("target", e)}
-                  />
-                </label>
+                </button>
               </div>
 
               <div className="same-name-hint">
                 <strong>Auto-matched by filename</strong>
                 <small>
-                  e.g. stegosaurus.glb + stegosaurus.jpg — .mind is generated on
-                  this device. Existing .mind files can still be uploaded
-                  manually.
+                  e.g. stegosaurus.glb + stegosaurus.jpg. Select each card and
+                  click Create .mind file. Existing targets remain available on
+                  previously saved cards.
                 </small>
               </div>
 
@@ -1452,7 +1477,7 @@ function CreateStudio() {
                             {(!status.markerReady || !status.mindReady) && (
                               <small className="match-hint">
                                 {status.markerReady
-                                  ? "Tracking file missing. Upload a .mind file or re-upload the image to retry compilation."
+                                  ? "Select this card and click Create .mind file to generate tracking."
                                   : `Select this card and upload an image, or name it ${entryFileKey(item)}.jpg to auto-match.`}
                               </small>
                             )}
@@ -1510,7 +1535,8 @@ function CreateStudio() {
                 </div>
               ) : (
                 <EmptyState icon={ScanLine} title="No markers uploaded yet">
-                  Upload a marker image (.jpg / .png / .webp) above. Its .mind tracking file is created automatically.
+                  Upload a marker image (.jpg / .png / .webp) above, then click
+                  Create .mind file.
                 </EmptyState>
               )}
 
@@ -2058,7 +2084,8 @@ function CreateStudio() {
             </span>
             <h2>One workspace. One QR code.</h2>
             <p>
-              Match your model and marker by filename. WonderLab generates the tracking <code>.mind</code> file for you.
+              Match your model and marker by filename, then click Create .mind
+              file to generate its tracking data.
             </p>
           </div>
           <ol className="help-steps-list">
@@ -2080,11 +2107,11 @@ function CreateStudio() {
               boxes!
             </li>
             <li>
-              <strong>
-                4. Markers tab — Upload marker images:
-              </strong>{" "}
-              Select a card and upload its image, or use a matching name like{" "}
-              <code>stegosaurus.jpg</code>. WonderLab creates the <code>.mind</code> file automatically. You can still upload an existing .mind file if needed.
+              <strong>4. Markers tab — Upload marker images:</strong> Select a
+              card and upload its image, or use a matching name like{" "}
+              <code>stegosaurus.jpg</code>. Select each marker card and click{" "}
+              <strong>Create .mind file</strong> to generate its tracking data
+              on your device.
             </li>
             <li>
               <strong>5. Publish &amp; share — Single QR Code:</strong> Click{" "}
