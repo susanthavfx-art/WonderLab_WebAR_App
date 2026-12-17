@@ -39,6 +39,7 @@ const StudioCanvas = forwardRef(function StudioCanvas(
     onDropAsset,
     tool = "select",
     grid = true,
+    darkMode = false,
     markerVisible = false,
     markerImage = "",
     markerOrientation = "flat",
@@ -206,9 +207,18 @@ const StudioCanvas = forwardRef(function StudioCanvas(
     const stage = new THREE.Mesh(
       new THREE.CylinderGeometry(3.08, 3.08, 0.15, 100),
       [
-        new THREE.MeshStandardMaterial({ color: "#ded7ed", roughness: 0.7 }),
-        new THREE.MeshStandardMaterial({ color: "#f5f1fc", roughness: 0.8 }),
-        new THREE.MeshStandardMaterial({ color: "#ded7ed", roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({
+          color: darkMode ? "#152d47" : "#ded7ed",
+          roughness: 0.7,
+        }),
+        new THREE.MeshStandardMaterial({
+          color: darkMode ? "#29476a" : "#f5f1fc",
+          roughness: 0.8,
+        }),
+        new THREE.MeshStandardMaterial({
+          color: darkMode ? "#152d47" : "#ded7ed",
+          roughness: 0.8,
+        }),
       ],
     );
     stage.position.y = -0.15;
@@ -225,7 +235,7 @@ const StudioCanvas = forwardRef(function StudioCanvas(
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(points),
         new THREE.LineDashedMaterial({
-          color: "#dcd3eb",
+          color: darkMode ? "#5a83a8" : "#dcd3eb",
           dashSize: 0.055,
           gapSize: 0.055,
           transparent: true,
@@ -237,7 +247,12 @@ const StudioCanvas = forwardRef(function StudioCanvas(
     }
     scene.add(lines);
 
-    const gridHelper = new THREE.GridHelper(24, 48, "#dcd5e7", "#e8e2ee");
+    const gridHelper = new THREE.GridHelper(
+      24,
+      48,
+      darkMode ? "#4a769d" : "#dcd5e7",
+      darkMode ? "#324d6a" : "#e8e2ee",
+    );
     gridHelper.position.y = -0.246;
     gridHelper.material.transparent = true;
     gridHelper.material.opacity = 0.65;
@@ -561,8 +576,17 @@ const StudioCanvas = forwardRef(function StudioCanvas(
       wasPlaying = p.playing;
       let acting = false;
       for (const m of models.values()) if (isActing(m.group)) acting = true;
-      const videoPlaying = [...models.values()].some(m => m.group.userData.video && m.group.visible);
-      if (!needsRender && !p.playing && !e.dragging && !e.cardDrag && !acting && !videoPlaying) {
+      const videoPlaying = [...models.values()].some(
+        (m) => m.group.userData.video && m.group.visible,
+      );
+      if (
+        !needsRender &&
+        !p.playing &&
+        !e.dragging &&
+        !e.cardDrag &&
+        !acting &&
+        !videoPlaying
+      ) {
         return;
       }
       if ((p.playing || acting) && !e.dragging) {
@@ -578,7 +602,10 @@ const StudioCanvas = forwardRef(function StudioCanvas(
           );
           if (m.visible) tickModel(m, delta);
           const fx = actionOffsets(m, now / 1000);
-          const pose = (p.playing && sampleKeyframes(o.keyframes, (now - playbackStart) / 1000)) || o;
+          const pose =
+            (p.playing &&
+              sampleKeyframes(o.keyframes, (now - playbackStart) / 1000)) ||
+            o;
           m.position.x = motion ? motion.x : pose.position[0];
           m.position.z = motion ? motion.z : pose.position[2];
           m.position.y =
@@ -693,7 +720,12 @@ const StudioCanvas = forwardRef(function StudioCanvas(
       if (!m) {
         m = {
           key,
-          group: createAsset(object.assetId, object.color, object.model, object.video),
+          group: createAsset(
+            object.assetId,
+            object.color,
+            object.model,
+            object.video,
+          ),
         };
         e.models.set(object.id, m);
         e.scene.add(m.group);
