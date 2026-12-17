@@ -7,3 +7,6 @@ dist/
 .DS_Store
 playwright-report/
 test-results/
+
+# Copied from pinned @mediapipe/pose at dev/build time.
+public/body-ar-runtime/
