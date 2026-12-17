@@ -37,6 +37,8 @@ test("website routes leave published collection links intact", async () => {
       ["#page=templates", "templates"],
       ["#page=card-categories", "card-categories"],
       ["#page=card-categories&mode=existing", "card-categories"],
+      ["#page=template&template=holiday", "template"],
+      ["#page=template&template=card-christmas", "template"],
       ["#page=pricing", "pricing"],
       ["#page=how-it-works", "how-it-works"],
       ["#page=studio", "studio"],

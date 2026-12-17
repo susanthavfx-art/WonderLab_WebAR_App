@@ -48,6 +48,48 @@ test("template starts an editable scene without replacing existing scenes", asyn
   }
 });
 
+test("duplicating a card template creates independent editable scenes without changing existing cards", async () => {
+  browserStorage();
+  const { vite, templates, workspace } = await load();
+  try {
+    templates.duplicateCardTemplate("christmas");
+    const first = workspace.loadWorkspaceState();
+    assert.equal(first.workspace.entries.length, 1);
+    assert.equal(first.workspace.entries[0].templateCategory, "christmas");
+    assert.equal(first.workspace.entries[0].marker, null);
+    assert.equal(first.workspace.entries[0].sourceMind, null);
+    assert.deepEqual(
+      first.scenes[0].objects.map((o) => o.assetId),
+      ["prim:christmas-tree", "prim:snowman", "sticker:christmas"],
+    );
+    templates.duplicateCardTemplate("christmas");
+    const second = workspace.loadWorkspaceState();
+    assert.equal(second.workspace.entries.length, 2);
+    assert.notEqual(
+      second.workspace.entries[0].id,
+      second.workspace.entries[1].id,
+    );
+    assert.notEqual(second.scenes[0].id, second.scenes[1].id);
+    assert.notEqual(
+      second.scenes[0].objects[0].id,
+      second.scenes[1].objects[0].id,
+    );
+    assert.equal(
+      second.workspace.selectedEntryId,
+      second.workspace.entries[1].id,
+    );
+    assert.equal(second.workspace.entries[0].id, first.workspace.entries[0].id);
+    const snapshot = localStorage.getItem(workspace.WORKSPACE_KEY);
+    assert.throws(
+      () => templates.duplicateCardTemplate("missing"),
+      /not found/,
+    );
+    assert.equal(localStorage.getItem(workspace.WORKSPACE_KEY), snapshot);
+  } finally {
+    await vite.close();
+  }
+});
+
 test("invalid templates do not change saved data", async () => {
   browserStorage();
   const { vite, templates } = await load();

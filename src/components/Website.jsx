@@ -4,6 +4,8 @@ import {
   ArrowUpRight,
   Layers3,
   ScanLine,
+  Copy,
+  ArrowLeft,
   Box,
   Camera,
   Check,
@@ -20,8 +22,10 @@ import {
   STARTERS,
   useStarter,
   useCardCategory,
+  duplicateCardTemplate,
 } from "../lib/starter-templates";
 import { CARD_CATEGORIES, stickerPath } from "../lib/card-catalog";
+import { findShape } from "../lib/shapes";
 import "./Website.css";
 
 const link = (page) => `#page=${page}`;
@@ -34,9 +38,18 @@ export default function Website({ page }) {
   const [category, setCategory] = useState("All");
   const [error, setError] = useState("");
   const [faq, setFaq] = useState(-1);
-  const goTemplate = (id) => {
+  const templateId =
+    page === "template"
+      ? new URLSearchParams(window.location.hash.slice(1)).get("template")
+      : null;
+  const starter = STARTERS.find((item) => item.id === templateId);
+  const card = CARD_CATEGORIES.find((item) => `card-${item.id}` === templateId);
+  const template = card || starter;
+  const duplicateTemplate = () => {
     try {
-      useStarter(id);
+      if (card) duplicateCardTemplate(card.id);
+      else if (starter) useStarter(starter.id);
+      else throw new Error("Template not found.");
       window.location.hash = "page=studio";
     } catch (err) {
       setError(err.message);
@@ -44,11 +57,15 @@ export default function Website({ page }) {
     }
   };
   const goCardCategory = (id) => {
+    const reuseSelected =
+      new URLSearchParams(window.location.hash.slice(1)).get("mode") ===
+      "existing";
+    if (!reuseSelected) {
+      window.location.hash = `page=template&template=card-${id}`;
+      return;
+    }
     try {
-      const reuseSelected =
-        new URLSearchParams(window.location.hash.slice(1)).get("mode") ===
-        "existing";
-      useCardCategory(id, { reuseSelected });
+      useCardCategory(id, { reuseSelected: true });
       window.location.hash = "page=studio";
     } catch (err) {
       setError(err.message);
@@ -90,7 +107,8 @@ export default function Website({ page }) {
                 onClick={() => setMenu(false)}
                 aria-current={
                   page === slug(item) ||
-                  (item === "Templates" && page === "card-categories")
+                  (item === "Templates" &&
+                    ["card-categories", "template"].includes(page))
                     ? "page"
                     : undefined
                 }
@@ -304,7 +322,7 @@ export default function Website({ page }) {
                 See all templates <ArrowUpRight size={18} />
               </a>
             </div>
-            <TemplateGrid items={STARTERS.slice(0, 3)} onUse={goTemplate} />
+            <TemplateGrid items={STARTERS.slice(0, 3)} />
           </section>
           <section className="site-section site-steps">
             <div>
@@ -357,8 +375,8 @@ export default function Website({ page }) {
             <em>starts here.</em>
           </h1>
           <p className="site-lead">
-            Pick a starter and make it your own. Each one opens as an editable
-            scene in the studio — not a finished AR experience.
+            Browse the collection, choose a template and inspect its preview.
+            Duplicate it into your own editable studio scene when you are ready.
           </p>
           <a className="card-library-hero" href={link("card-categories")}>
             <span className="card-library-hero-icon">✦</span>
@@ -389,11 +407,11 @@ export default function Website({ page }) {
             items={STARTERS.filter(
               (t) => category === "All" || t.category === category,
             )}
-            onUse={goTemplate}
           />
           <p className="site-template-note">
-            To preview or publish in AR, add your own marker image and tracking
-            file in the studio. Templates are locally saved in your browser.
+            Duplicates are saved on this device. To preview or publish in AR,
+            upload your own marker image and create its .mind tracking file in
+            the studio.
           </p>
         </main>
       )}
@@ -409,9 +427,9 @@ export default function Website({ page }) {
             Find the right <em>card theme.</em>
           </h1>
           <p className="site-lead">
-            Choose a category to open an editable AR card. Its own 3D models and
-            original PNG stickers will appear in the Assets tab — other
-            categories stay out of your way.
+            Pick a card occasion to preview its design. Click Duplicate template
+            to copy an editable scene with matching 3D objects and a PNG sticker
+            into your Studio; your existing cards stay untouched.
           </p>
           <div className="card-category-grid">
             {CARD_CATEGORIES.map((item) => (
@@ -441,6 +459,112 @@ export default function Website({ page }) {
               </button>
             ))}
           </div>
+        </main>
+      )}
+      {page === "template" && (
+        <main className="site-section site-inner-page template-detail-page">
+          {template ? (
+            <>
+              <a
+                className="site-text-link template-back"
+                href={link(card ? "card-categories" : "templates")}
+              >
+                <ArrowLeft size={16} /> Back to{" "}
+                {card ? "Web AR Cards" : "Templates"}
+              </a>
+              <div className="template-detail-layout">
+                <div
+                  className="template-detail-preview"
+                  style={{
+                    "--preview-first": template.colors[0],
+                    "--preview-last": template.colors[1],
+                  }}
+                >
+                  <div className="template-preview-toolbar">
+                    <span>● &nbsp; ● &nbsp; ●</span>
+                    <span>WONDERLAB / TEMPLATE PREVIEW</span>
+                  </div>
+                  <div className="template-preview-stage">
+                    <span className="template-preview-ring" />
+                    {card ? (
+                      <img
+                        src={publicUrl(stickerPath(card.id))}
+                        alt={`${card.title} illustration`}
+                      />
+                    ) : (
+                      <span
+                        className="template-preview-symbol"
+                        aria-hidden="true"
+                      >
+                        {starter.icon}
+                      </span>
+                    )}
+                    <span className="template-preview-glow" />
+                  </div>
+                  <div className="template-preview-caption">
+                    <ScanLine size={16} /> ILLUSTRATIVE PREVIEW · EDIT THE SCENE
+                    IN STUDIO
+                  </div>
+                </div>
+                <div className="template-detail-info">
+                  <span className="site-kicker">
+                    {card
+                      ? "WEB AR CARDS"
+                      : `${starter.category.toUpperCase()} STARTER`}
+                  </span>
+                  <h1>{template.title}</h1>
+                  <p className="site-lead">
+                    {card
+                      ? `A ready-to-edit ${card.title.toLowerCase()} scene. Start with themed models and an original PNG sticker, then make the moment your own.`
+                      : starter.description}
+                  </p>
+                  <div className="template-detail-includes">
+                    <strong>Inside this template</strong>
+                    <ul>
+                      {(card
+                        ? [...card.models.slice(0, 2), `sticker:${card.id}`]
+                        : starter.objects.map(([id]) => id)
+                      ).map((id, index) => (
+                        <li key={`${id}-${index}`}>
+                          <Check size={15} />{" "}
+                          {id.startsWith("sticker:")
+                            ? "Theme PNG sticker"
+                            : findShape(id)?.name || "3D object"}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button
+                    type="button"
+                    className="site-button site-button-dark template-duplicate"
+                    onClick={duplicateTemplate}
+                  >
+                    <Copy size={18} /> Duplicate template &amp; design{" "}
+                    <ArrowUpRight size={18} />
+                  </button>
+                  <p className="template-detail-note">
+                    Creates a new independent card in your browser. Your
+                    existing scenes are not replaced. Add your own marker image
+                    and create its .mind file before AR preview or publishing.
+                  </p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="template-not-found">
+              <h1>Template not found.</h1>
+              <p>
+                The template may have moved. Browse our available starters
+                instead.
+              </p>
+              <a
+                className="site-button site-button-dark"
+                href={link("templates")}
+              >
+                Browse templates <ArrowRight size={18} />
+              </a>
+            </div>
+          )}
         </main>
       )}
       {page === "how-it-works" && (
@@ -663,7 +787,7 @@ export default function Website({ page }) {
   );
 }
 
-function TemplateGrid({ items, onUse }) {
+function TemplateGrid({ items }) {
   return (
     <div className="site-template-grid">
       {items.map((item) => (
@@ -684,9 +808,12 @@ function TemplateGrid({ items, onUse }) {
             <span className="template-category">{item.category}</span>
             <h3>{item.title}</h3>
             <p>{item.description}</p>
-            <button onClick={() => onUse(item.id)} className="site-text-link">
-              Use this template <ArrowUpRight size={17} />
-            </button>
+            <a
+              href={`#page=template&template=${item.id}`}
+              className="site-text-link"
+            >
+              Preview template <ArrowUpRight size={17} />
+            </a>
           </div>
         </article>
       ))}

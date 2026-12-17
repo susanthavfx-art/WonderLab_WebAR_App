@@ -1,5 +1,5 @@
 import { sceneObject } from "./assets";
-import { cardCategory } from "./card-catalog";
+import { cardCategory, stickerId } from "./card-catalog";
 import { newScene } from "./projects";
 import {
   loadWorkspaceState,
@@ -130,7 +130,10 @@ export function useStarter(id) {
 // Web AR Cards create an editable category-scoped card. Switching the theme of
 // an existing card preserves its objects and marker; new cards are blank until
 // the creator taps one of that category's 3D models or PNG stickers.
-export function useCardCategory(id, { reuseSelected = false } = {}) {
+export function useCardCategory(
+  id,
+  { reuseSelected = false, populated = false } = {},
+) {
   const category = cardCategory(id);
   if (!category) throw new Error("Card category not found.");
   const state = loadWorkspaceState();
@@ -159,6 +162,13 @@ export function useCardCategory(id, { reuseSelected = false } = {}) {
   if (state.workspace.entries.length >= MAX_FLASHCARDS)
     throw new Error("Your workspace has reached its 50-card limit.");
   const scene = newScene(category.title);
+  if (populated) {
+    scene.objects = [
+      sceneObject(category.models[0], [-1.05, 0, 0], 0.75),
+      sceneObject(category.models[1], [1.05, 0, 0], 0.7),
+      sceneObject(stickerId(category.id), [0, 0, 1.1], 0.7),
+    ];
+  }
   const entry = {
     ...newEntry(
       scene.id,
@@ -186,4 +196,10 @@ export function useCardCategory(id, { reuseSelected = false } = {}) {
   if (!saveWorkspaceState(next))
     throw new Error("Could not save this card on this device.");
   return next;
+}
+
+// Duplicate a curated occasion template into an independent editable card.
+// Changing an existing card's theme deliberately does not overwrite its scene.
+export function duplicateCardTemplate(id) {
+  return useCardCategory(id, { populated: true });
 }
