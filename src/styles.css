@@ -11341,3 +11341,216 @@ textarea.text-input {
 .template-library-empty h3 { font-size: 15px; margin: 9px 0; }
 .template-library-empty p { color: #635a70; font-size: 11px; line-height: 1.55; }
 .template-library-empty small { display: block; margin-top: 12px; color: #796b88; }
+
+/* Studio-only dark mode. Site, publication pages and camera remain independent. */
+.studio-dark {
+  --purple: #56c6ff;
+  --purple-dark: #2499dc;
+  --purple-light: #1b3850;
+  --text: #edf4ff;
+  --muted: #aec0d4;
+  --border: #2a3a50;
+  color: #edf4ff;
+  background: #0c1320;
+  color-scheme: dark;
+}
+.studio-dark .app-header,
+.studio-dark .project-toolbar,
+.studio-dark .library-panel,
+.studio-dark .inspector-panel,
+.studio-dark .animation-timeline,
+.studio-dark .status-bar {
+  background: #111b2c;
+  color: #edf4ff;
+  border-color: #2b3c54;
+}
+.studio-dark .brand-word {
+  color: #fff;
+}
+.studio-dark .brand-descriptor,
+.studio-dark .project-breadcrumb,
+.studio-dark .project-breadcrumb span:first-child,
+.studio-dark .creator-profile small,
+.studio-dark .library-heading .eyebrow,
+.studio-dark .workspace-top > div:first-child,
+.studio-dark .beta-badge {
+  color: #abc0d8;
+}
+.studio-dark .main-nav > button,
+.studio-dark .main-nav > a,
+.studio-dark .creator-profile > svg,
+.studio-dark .header-right .icon-button,
+.studio-dark .save-button,
+.studio-dark .workspace-view-actions .icon-button {
+  color: #c8d9ed;
+}
+.studio-dark .main-nav > button.active,
+.studio-dark .main-nav > a:hover {
+  color: #67d1ff;
+}
+.studio-dark .main-nav > button.active:after {
+  background: #37bfff;
+}
+.studio-dark .project-title-row > input,
+.studio-dark .selected-object-card input {
+  color: #f5f8ff;
+}
+.studio-dark .project-subject {
+  background: #203a43;
+  border-color: #3c736f;
+  color: #a1eedc;
+}
+.studio-dark .library-heading h2,
+.studio-dark .inspector-heading h2,
+.studio-dark .canvas-greeting h2,
+.studio-dark .timeline-title strong,
+.studio-dark .selected-object-card strong {
+  color: #f4f7ff;
+}
+.studio-dark .workspace {
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    #263e61 0%,
+    #15253c 55%,
+    #0b1526 100%
+  );
+}
+.studio-dark .workspace-top {
+  border-color: #ffffff1a;
+}
+.studio-dark .canvas-greeting p,
+.studio-dark .timeline-title span,
+.studio-dark .timeline-footer {
+  color: #bfd0e5;
+}
+.studio-dark .library-tabs,
+.studio-dark .inspector-tabs,
+.studio-dark .search-field,
+.studio-dark .selected-object-art,
+.studio-dark .empty-state,
+.studio-dark .inspector-footer,
+.studio-dark .library-bottom-note,
+.studio-dark .creator-access,
+.studio-dark .same-name-hint,
+.studio-dark .template-library-empty,
+.studio-dark .template-library-context {
+  background: #1b2a40;
+  border-color: #3a4d66;
+  color: #eef4ff;
+}
+.studio-dark .library-tabs > button,
+.studio-dark .inspector-tabs > button {
+  color: #b9cbe0;
+}
+.studio-dark .library-tabs > button.active,
+.studio-dark .inspector-tabs > button.active {
+  background: #2b4d70;
+  color: #fff;
+}
+.studio-dark .library-scroll,
+.studio-dark .inspector-scroll {
+  color: #e9f1ff;
+}
+.studio-dark .library-scroll p,
+.studio-dark .inspector-scroll p,
+.studio-dark .panel-description,
+.studio-dark .template-library-note,
+.studio-dark .library-section-label,
+.studio-dark .asset-card-copy > span,
+.studio-dark .empty-state p,
+.studio-dark .creator-access small,
+.studio-dark .match-hint,
+.studio-dark .inspector-footer p {
+  color: #b9cce2;
+}
+.studio-dark .search-field input,
+.studio-dark input,
+.studio-dark textarea,
+.studio-dark select {
+  color: #f5f8ff;
+}
+.studio-dark input::placeholder,
+.studio-dark textarea::placeholder {
+  color: #9cacc0;
+}
+.studio-dark .creator-access input,
+.studio-dark .timeline-actions input,
+.studio-dark .inspector-scroll input:not([type="range"]),
+.studio-dark .inspector-scroll select,
+.studio-dark .inspector-scroll textarea,
+.studio-dark .marker-target-select select {
+  background: #0d1a2a;
+  border-color: #45607b;
+  color: #fff;
+}
+.studio-dark .asset-card,
+.studio-dark .marker-card,
+.studio-dark .site-inspired-card,
+.studio-dark .timeline-actions button,
+.studio-dark .timeline-key-list button,
+.studio-dark .button.secondary,
+.studio-dark .icon-button,
+.studio-dark .zoom-tools,
+.studio-dark .canvas-bottom-toolbar,
+.studio-dark .canvas-marker-card {
+  background: #203049;
+  border-color: #425773;
+  color: #f2f7ff;
+}
+.studio-dark .asset-card:hover,
+.studio-dark .marker-card.active {
+  border-color: #40c4ff;
+}
+.studio-dark .button.primary {
+  background: linear-gradient(110deg, #078bd5, #184bb0);
+  color: #fff;
+}
+.studio-dark .button.secondary:hover {
+  background: #2b4566;
+}
+.studio-dark .timeline-actions .timeline-save {
+  background: #176bae;
+  color: #fff;
+}
+.studio-dark .property-section,
+.studio-dark .object-action-row {
+  border-color: #2c4058;
+}
+.studio-dark .inspector-scroll label,
+.studio-dark .inspector-scroll small,
+.studio-dark .object-action-row > button,
+.studio-dark .status-bar button {
+  color: #b9cee5;
+}
+.studio-dark .webgl-error {
+  background: #172940;
+  color: #fff;
+  border-color: #4f6882;
+}
+.studio-dark .webgl-error strong {
+  color: #fff;
+}
+.studio-dark .empty-state h3, .studio-dark .asset-card-copy > strong,
+.studio-dark .marker-card-info strong, .studio-dark .selected-object-card > div > span,
+.studio-dark .property-section-heading, .studio-dark .field-label { color: #e8f4ff; }
+.studio-dark .status-bar, .studio-dark .library-bottom-note, .studio-dark .scene-marker-note,
+.studio-dark .inspector-footer { color: #bdd1e8; }
+.studio-dark .orientation-toggle button, .studio-dark .category-tabs > button,
+.studio-dark .marker-target-select, .studio-dark .pending-match-banner {
+  background: #1b2a40;
+  border-color: #3b536f;
+  color: #e8f4ff;
+}
+.studio-dark .orientation-toggle button.active, .studio-dark .category-tabs > button.active {
+  background: #25577d;
+  border-color: #59bbec;
+  color: #fff;
+}
+.studio-dark .canvas-bottom, .studio-dark .workspace-view-actions .icon-button.active { color: #d8e8f9; }
+.studio-dark .modal-overlay { background: #030915cc; }
+.studio-dark .modal, .studio-dark .toast { background: #17253a; border-color: #3d526e; color: #f3f8ff; }
+.studio-dark .modal h2, .studio-dark .modal strong, .studio-dark .modal label { color: #f3f8ff; }
+.studio-dark .modal p, .studio-dark .modal small, .studio-dark .toast p { color: #c3d3e8; }
+.studio-dark .modal input:not([type="checkbox"]), .studio-dark .modal select,
+.studio-dark .modal textarea { color: #f3f8ff; background: #0d1a2a; border-color: #45607b; }
+.studio-dark .modal-close { background: #243951; color: #fff; }

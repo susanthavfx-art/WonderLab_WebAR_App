@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  Layers3,
+  ScanLine,
   Box,
   Camera,
   Check,
@@ -120,18 +122,17 @@ export default function Website({ page }) {
             <div className="site-hero-inner">
               <div className="site-hero-copy">
                 <div className="site-pill">
-                  <span className="site-pill-dot" /> YOUR IDEAS, IN ANOTHER
-                  DIMENSION
+                  <span className="site-pill-dot" /> THE CREATIVE WEBAR STUDIO
                 </div>
                 <h1>
-                  Make something <em>wonderful.</em>
+                  Ideas into <em>reality.</em>
                   <br />
-                  Bring it to life in AR.
+                  No app required.
                 </h1>
                 <p>
-                  Turn everyday cards, lessons and little moments into
-                  interactive augmented reality. Create in your browser. Share
-                  with one QR code.
+                  Make cards, lessons and celebrations come alive in your
+                  browser. Pick a template, build your scene and invite everyone
+                  in with one QR code — no coding required.
                 </p>
                 <div className="site-hero-actions">
                   <a
@@ -153,7 +154,9 @@ export default function Website({ page }) {
                     <span>✿</span>
                     <span>◈</span>
                   </span>
-                  <span>No app download. No coding. Just imagination.</span>
+                  <span>
+                    Make in your browser. Share anywhere. Explore in AR.
+                  </span>
                 </div>
               </div>
               <div className="site-hero-art">
@@ -162,10 +165,20 @@ export default function Website({ page }) {
                 <div className="site-art-badge badge-top">
                   <Sparkles size={16} /> Create it
                 </div>
-                <img
-                  src={publicUrl("brand/mini-project-hero.png")}
-                  alt="Illustration of augmented reality flashcards and a 3D character on a phone"
-                />
+                <div className="site-hero-screen">
+                  <div className="site-screen-top">
+                    <span>● &nbsp; ● &nbsp; ●</span>
+                    <span>WONDERLAB / LIVE PREVIEW</span>
+                  </div>
+                  <img
+                    src={publicUrl("brand/mini-project-hero.png")}
+                    alt="Illustration of augmented reality flashcards and a 3D character on a phone"
+                  />
+                  <div className="site-screen-bottom">
+                    <ScanLine size={15} /> YOUR WORLD, NOW INTERACTIVE{" "}
+                    <span>↗</span>
+                  </div>
+                </div>
                 <div className="site-art-badge badge-bottom">
                   <span>●</span> See it come alive
                 </div>
@@ -181,6 +194,58 @@ export default function Website({ page }) {
             <span>✳</span>
             <span>RIGHT IN YOUR BROWSER</span>
           </div>
+          <section className="site-section site-inspiration">
+            <div className="site-section-head">
+              <div>
+                <span className="site-kicker">A WORLD OF IDEAS</span>
+                <h2>
+                  Start with a moment. <em>Make it magic.</em>
+                </h2>
+              </div>
+              <a className="site-text-link" href={link("card-categories")}>
+                Explore Web AR Cards <ArrowUpRight size={18} />
+              </a>
+            </div>
+            <div className="site-inspiration-grid">
+              {[
+                {
+                  title: "Christmas cards",
+                  image: "christmas",
+                  meta: "HOLIDAY / WEB AR",
+                },
+                {
+                  title: "Birthday wishes",
+                  image: "birthday",
+                  meta: "CELEBRATE / WEB AR",
+                },
+                {
+                  title: "Wedding invitations",
+                  image: "wedding-invitation",
+                  meta: "MOMENTS / WEB AR",
+                },
+              ].map((item) => (
+                <a
+                  key={item.image}
+                  href={link("card-categories")}
+                  className={`site-inspiration-card inspiration-${item.image}`}
+                >
+                  <span className="inspiration-top">
+                    <Layers3 size={18} /> INTERACTIVE CARD{" "}
+                    <ArrowUpRight size={18} />
+                  </span>
+                  <img
+                    src={publicUrl(`template-stickers/${item.image}.png`)}
+                    alt=""
+                    loading="lazy"
+                  />
+                  <span className="inspiration-copy">
+                    <small>{item.meta}</small>
+                    <strong>{item.title}</strong>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
           <section className="site-section site-intro">
             <div>
               <span className="site-kicker">A NEW WAY TO CREATE</span>
@@ -192,8 +257,9 @@ export default function Website({ page }) {
             </div>
             <p>
               WonderLab puts a friendly AR creation studio at your fingertips.
-              Add 3D shapes, bring your own models, set up image markers and
-              publish an experience people can open straight from their phones.
+              Choose a card theme, arrange its 3D assets and PNG stickers, set
+              up a marker and share an experience people can open on their
+              phones.
             </p>
           </section>
           <section className="site-section site-features">
@@ -203,8 +269,8 @@ export default function Website({ page }) {
               </span>
               <h3>Create without code</h3>
               <p>
-                Arrange built-in 3D objects or upload your own GLB models in the
-                visual editor.
+                Start from category-ready assets. Creator-plan members can bring
+                their own GLB models into the visual editor.
               </p>
             </article>
             <article>
@@ -261,7 +327,7 @@ export default function Website({ page }) {
                 [
                   "02",
                   "Make it yours",
-                  "Add shapes, models and a marker image; fine-tune your scene.",
+                  "Add themed assets and a marker image; fine-tune your scene.",
                 ],
                 [
                   "03",
@@ -392,7 +458,7 @@ export default function Website({ page }) {
               [
                 "01",
                 "Pick a starting point",
-                "Open a ready-made editable template, or start with an empty AR card. Add built-in 3D shapes or your own GLB file.",
+                "Choose a Web AR Cards category or an editable starter; add its themed 3D assets. GLB uploads require creator access.",
               ],
               [
                 "02",
@@ -451,7 +517,7 @@ export default function Website({ page }) {
               <ul>
                 {[
                   "Visual 3D scene editor",
-                  "Built-in shapes & starter templates",
+                  "Themed 3D assets & starter templates",
                   "Multi-card, single-QR publishing tools",
                   "Downloadable publication ZIP & printable PDF",
                 ].map((v) => (

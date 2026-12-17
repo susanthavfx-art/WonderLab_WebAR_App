@@ -17,6 +17,8 @@ import {
   Maximize,
   Minus,
   MousePointer2,
+  Moon,
+  Sun,
   Move3D,
   Orbit,
   Play,
@@ -145,6 +147,27 @@ function CreateStudio() {
 
   const activeEntry = getActiveEntry(state);
   const project = getActiveScene(state);
+
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem("wonderlab.studio.theme.v1") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  const toggleDarkMode = () => {
+    setDarkMode((current) => {
+      try {
+        localStorage.setItem(
+          "wonderlab.studio.theme.v1",
+          current ? "light" : "dark",
+        );
+      } catch {
+        /* Keep the choice for this session if storage is blocked. */
+      }
+      return !current;
+    });
+  };
 
   const [libraryTab, setLibraryTab] = useState(() =>
     getActiveEntry(state)?.templateCategory ? "assets" : "objects",
@@ -967,7 +990,7 @@ function CreateStudio() {
   });
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${darkMode ? "studio-dark" : ""}`}>
       <header className="app-header">
         <a
           className="brand-button"
@@ -986,6 +1009,13 @@ function CreateStudio() {
           </button>
         </nav>
         <div className="header-right">
+          <IconButton
+            label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={darkMode}
+            onClick={toggleDarkMode}
+          >
+            {darkMode ? <Sun size={19} /> : <Moon size={19} />}
+          </IconButton>
           <IconButton
             label="How this workspace works"
             onClick={() => setDialog("help")}
@@ -1690,6 +1720,8 @@ function CreateStudio() {
 
           <div className="canvas-area">
             <StudioCanvas
+              key={darkMode ? "dark" : "light"}
+              darkMode={darkMode}
               ref={canvas}
               project={project}
               selectedId={selectedId}

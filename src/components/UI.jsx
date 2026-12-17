@@ -3,8 +3,8 @@ import { X } from "lucide-react";
 import { publicUrl } from "../lib/deployment";
 // Company logo files live in public/brand. Replace those PNGs to rebrand.
 export const BRAND_NAME = "WonderLab Studio";
-export const BRAND_MARK = publicUrl("brand/wonderlab-mark-256.png");
-export const BRAND_LOGO = publicUrl("brand/wonderlab-logo-512.png");
+export const BRAND_MARK = publicUrl("brand/wonderlab-ar-mark-256.png");
+export const BRAND_LOGO = publicUrl("brand/wonderlab-ar-logo-512.png");
 export function Logo({ small = false, full = false }) {
   if (full)
     return <img className="brand-full" src={BRAND_LOGO} alt={BRAND_NAME} />;
