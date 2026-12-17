@@ -209,3 +209,9 @@ For the script's mocked validation and duplicate-save tests, run
 ### Removed studio options
 
 Event Photobooth, the reference-person height guide, and the transparent WebM / alpha-packed MP4 object upload buttons are no longer available to creators. Existing locally saved scenes and already published collections are **not deleted**. Legacy booth manifests and video objects can still be viewed so existing QR experiences are not intentionally broken. New draft/publish bundles do not carry legacy photobooth settings, even if an old browser workspace still contains them. Lesson-box audio/video uploads and ordinary 3D model uploads remain available.
+
+### Experimental Body AR previews
+
+Open `#page=body-ar` from the Templates page to try **Bloom Garden**, **Starlight Motion**, and **Festival Glow**. These are original WonderLab canvas decorations following pose landmarks, not Kivicube footage or assets. Camera permission is requested only after **Try live effect** is clicked; video is processed locally and not uploaded. Camera tracks stop when leaving the page, stopping manually, or hiding the tab. Use HTTPS, a camera, good light, and one person in the frame; performance and availability vary by device. This is a **live preview only**: Body AR is not part of the image-marker editor, cannot yet be duplicated as a Studio scene or published as a QR experience. The existing marker templates and `.mind` workflow are unchanged.
+
+The pinned Apache-2.0 `@mediapipe/pose` dependency supplies the pose tracker. `npm run dev` and `npm run build` copy the required WASM/model runtime files from `node_modules` into `public/body-ar-runtime/` so the browser loads them from the **same origin**, without a third-party CDN. The copied files are ignored by Git and bundled into the Pages build; run `npm ci` first. This integration has automated tests but still needs real-camera verification on target phones and browsers before production claims.

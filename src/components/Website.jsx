@@ -25,6 +25,8 @@ import {
 } from "../lib/starter-templates";
 import { CARD_CATEGORIES, stickerPath } from "../lib/card-catalog";
 import { findShape } from "../lib/shapes";
+import BodyARPreview from "./BodyARPreview";
+import { BODY_EFFECTS } from "../lib/body-effects";
 import "./Website.css";
 
 const link = (page) => `#page=${page}`;
@@ -107,7 +109,7 @@ export default function Website({ page }) {
                 aria-current={
                   page === slug(item) ||
                   (item === "Templates" &&
-                    ["card-categories", "template"].includes(page))
+                    ["card-categories", "template", "body-ar"].includes(page))
                     ? "page"
                     : undefined
                 }
@@ -215,6 +217,29 @@ export default function Website({ page }) {
           <HomeJourney />
           <HomeCapabilities />
           <HomeUses />
+          <section className="site-section home-body-intro">
+            <div>
+              <span className="site-kicker">NEW / EXPERIMENTAL</span>
+              <h2>
+                Meet your <em>moving canvas.</em>
+              </h2>
+              <p>
+                Three original Body AR looks that follow your movement in a live
+                camera preview. No marker required.
+              </p>
+              <a
+                className="site-button site-button-dark"
+                href={link("body-ar")}
+              >
+                Try Body AR effects <ArrowUpRight size={18} />
+              </a>
+            </div>
+            <img
+              src={publicUrl(stickerPath("birthday"))}
+              alt="WonderLab original celebration illustration"
+              loading="lazy"
+            />
+          </section>
           <section className="site-section site-featured">
             <div className="site-section-head">
               <div>
@@ -257,6 +282,45 @@ export default function Website({ page }) {
             </span>
             <ArrowUpRight size={28} />
           </a>
+          <section
+            className="body-ar-catalog"
+            aria-labelledby="body-ar-catalog-title"
+          >
+            <div className="site-section-head">
+              <div>
+                <span className="site-kicker">LIVE CAMERA / EXPERIMENTAL</span>
+                <h2 id="body-ar-catalog-title">Body AR effects</h2>
+                <p>
+                  Step in front of your camera and try an original
+                  motion-following look. Live previews only; not
+                  Studio-duplicable or publishable yet.
+                </p>
+              </div>
+              <a className="site-text-link" href={link("body-ar")}>
+                Try the effects <ArrowUpRight size={17} />
+              </a>
+            </div>
+            <div className="body-ar-catalog-grid">
+              {BODY_EFFECTS.map((effect) => (
+                <a
+                  key={effect.id}
+                  href={`#page=body-ar&effect=${effect.id}`}
+                  style={{ "--effect-accent": effect.accent }}
+                >
+                  <img
+                    src={publicUrl(stickerPath(effect.sticker))}
+                    alt=""
+                    loading="lazy"
+                  />
+                  <strong>{effect.title}</strong>
+                  <small>{effect.description}</small>
+                  <span>
+                    Live preview <ArrowUpRight size={16} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
           <h2 className="starter-heading">More starting points</h2>
           <div className="site-filters" aria-label="Filter templates">
             {categories.map((cat) => (
@@ -281,6 +345,7 @@ export default function Website({ page }) {
           </p>
         </main>
       )}
+      {page === "body-ar" && <BodyARPreview />}
       {page === "card-categories" && (
         <main className="site-section site-inner-page">
           <a className="site-text-link" href={link("templates")}>

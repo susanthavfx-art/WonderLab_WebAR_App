@@ -17,6 +17,7 @@ export function currentPage() {
     "home",
     "templates",
     "card-categories",
+    "body-ar",
     "template",
     "how-it-works",
     "pricing",

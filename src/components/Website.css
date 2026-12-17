@@ -2096,3 +2096,103 @@
   position: sticky;
   top: 0;
 }
+/* Body AR previews are a separate camera experiment, not marker-based Studio templates. */
+.body-ar-catalog {
+  margin: 58px 0 20px;
+}
+.body-ar-catalog .site-section-head {
+  align-items: end;
+}
+.body-ar-catalog .site-section-head p {
+  max-width: 600px;
+  color: #b8cbdc;
+  line-height: 1.7;
+}
+.body-ar-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.body-ar-catalog-grid a {
+  display: flex;
+  flex-direction: column;
+  min-height: 275px;
+  border: 1px solid #3c5670;
+  border-radius: 18px;
+  padding: 19px;
+  color: #eff8ff;
+  background: radial-gradient(
+    circle at 50% 36%,
+    color-mix(in srgb, var(--effect-accent), transparent 70%),
+    #142037 70%
+  );
+}
+.body-ar-catalog-grid a:hover {
+  border-color: var(--effect-accent);
+}
+.body-ar-catalog-grid img {
+  height: 150px;
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 15px #0009);
+}
+.body-ar-catalog-grid strong {
+  font-size: 19px;
+  margin-top: 10px;
+}
+.body-ar-catalog-grid small {
+  color: #c1d0dd;
+  line-height: 1.5;
+  margin: 4px 0 12px;
+}
+.body-ar-catalog-grid a > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: #79def5;
+  font-size: 12px;
+  font-weight: 800;
+}
+.home-body-intro {
+  max-width: 1360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 25px;
+  background: radial-gradient(circle at 70% 45%, #423454, #101e30 67%);
+  border: 1px solid #4b4c77;
+  border-radius: 25px;
+  overflow: hidden;
+}
+.home-body-intro h2 {
+  font-size: clamp(32px, 3.5vw, 48px);
+  margin: 13px 0;
+}
+.home-body-intro p {
+  color: #c7d2df;
+  line-height: 1.7;
+  max-width: 450px;
+}
+.home-body-intro .site-button {
+  margin-top: 17px;
+}
+.home-body-intro img {
+  width: min(100%, 310px);
+  height: 280px;
+  object-fit: contain;
+  margin: auto;
+  filter: drop-shadow(0 20px 25px #0008);
+}
+@media (max-width: 760px) {
+  .home-body-intro {
+    grid-template-columns: 1fr;
+    border-radius: 0;
+  }
+  .home-body-intro img {
+    height: 180px;
+  }
+  .body-ar-catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
