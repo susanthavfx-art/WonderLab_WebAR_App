@@ -7,7 +7,6 @@ import {
   Copy,
   ArrowLeft,
   Box,
-  Camera,
   Check,
   ChevronDown,
   Menu,
@@ -186,7 +185,7 @@ export default function Website({ page }) {
                 <div className="site-hero-screen">
                   <div className="site-screen-top">
                     <span>● &nbsp; ● &nbsp; ●</span>
-                    <span>WONDERLAB / LIVE PREVIEW</span>
+                    <span>WONDERLAB / SCENE CONCEPT</span>
                   </div>
                   <img
                     src={publicUrl("brand/mini-project-hero.png")}
@@ -212,106 +211,10 @@ export default function Website({ page }) {
             <span>✳</span>
             <span>RIGHT IN YOUR BROWSER</span>
           </div>
-          <section className="site-section site-inspiration">
-            <div className="site-section-head">
-              <div>
-                <span className="site-kicker">A WORLD OF IDEAS</span>
-                <h2>
-                  Start with a moment. <em>Make it magic.</em>
-                </h2>
-              </div>
-              <a className="site-text-link" href={link("card-categories")}>
-                Explore Web AR Cards <ArrowUpRight size={18} />
-              </a>
-            </div>
-            <div className="site-inspiration-grid">
-              {[
-                {
-                  title: "Christmas cards",
-                  image: "christmas",
-                  meta: "HOLIDAY / WEB AR",
-                },
-                {
-                  title: "Birthday wishes",
-                  image: "birthday",
-                  meta: "CELEBRATE / WEB AR",
-                },
-                {
-                  title: "Wedding invitations",
-                  image: "wedding-invitation",
-                  meta: "MOMENTS / WEB AR",
-                },
-              ].map((item) => (
-                <a
-                  key={item.image}
-                  href={link("card-categories")}
-                  className={`site-inspiration-card inspiration-${item.image}`}
-                >
-                  <span className="inspiration-top">
-                    <Layers3 size={18} /> INTERACTIVE CARD{" "}
-                    <ArrowUpRight size={18} />
-                  </span>
-                  <img
-                    src={publicUrl(`template-stickers/${item.image}.png`)}
-                    alt=""
-                    loading="lazy"
-                  />
-                  <span className="inspiration-copy">
-                    <small>{item.meta}</small>
-                    <strong>{item.title}</strong>
-                  </span>
-                </a>
-              ))}
-            </div>
-          </section>
-          <section className="site-section site-intro">
-            <div>
-              <span className="site-kicker">A NEW WAY TO CREATE</span>
-              <h2>
-                A little imagination.
-                <br />
-                <em>A whole new world.</em>
-              </h2>
-            </div>
-            <p>
-              WonderLab puts a friendly AR creation studio at your fingertips.
-              Choose a card theme, arrange its 3D assets and PNG stickers, set
-              up a marker and share an experience people can open on their
-              phones.
-            </p>
-          </section>
-          <section className="site-section site-features">
-            <article>
-              <span className="feature-icon lilac">
-                <MousePointer2 />
-              </span>
-              <h3>Create without code</h3>
-              <p>
-                Start from category-ready assets. Creator-plan members can bring
-                their own GLB models into the visual editor.
-              </p>
-            </article>
-            <article>
-              <span className="feature-icon peach">
-                <Camera />
-              </span>
-              <h3>Make it interactive</h3>
-              <p>
-                Attach your scene to printed image markers and preview it with
-                your camera.
-              </p>
-            </article>
-            <article>
-              <span className="feature-icon mint">
-                <QrCode />
-              </span>
-              <h3>Share the magic</h3>
-              <p>
-                Publish multiple AR cards together and invite anyone in with a
-                single QR code.
-              </p>
-            </article>
-          </section>
+          <HomeInspiration />
+          <HomeJourney />
+          <HomeCapabilities />
+          <HomeUses />
           <section className="site-section site-featured">
             <div className="site-section-head">
               <div>
@@ -324,46 +227,9 @@ export default function Website({ page }) {
             </div>
             <TemplateGrid items={STARTERS.slice(0, 3)} />
           </section>
-          <section className="site-section site-steps">
-            <div>
-              <span className="site-kicker">SIMPLE AS ONE, TWO, THREE</span>
-              <h2>
-                From idea to <em>“wow!”</em>
-              </h2>
-              <p>Everything you need to make and share your first AR moment.</p>
-              <a className="site-text-link" href={link("how-it-works")}>
-                See how it works <ArrowUpRight size={18} />
-              </a>
-            </div>
-            <div className="step-list">
-              {[
-                [
-                  "01",
-                  "Choose your starting point",
-                  "Pick a template or begin with an empty AR card.",
-                ],
-                [
-                  "02",
-                  "Make it yours",
-                  "Add themed assets and a marker image; fine-tune your scene.",
-                ],
-                [
-                  "03",
-                  "Publish & share",
-                  "Create a QR code that opens your AR experience in a browser.",
-                ],
-              ].map(([num, head, text]) => (
-                <div className="step" key={num}>
-                  <b>{num}</b>
-                  <div>
-                    <h3>{head}</h3>
-                    <p>{text}</p>
-                  </div>
-                  <ArrowUpRight size={20} />
-                </div>
-              ))}
-            </div>
-          </section>
+          <HomePricing />
+          <HomeCustomBanner />
+          <HomeResources />
         </>
       )}
       {page === "templates" && (
@@ -818,5 +684,427 @@ function TemplateGrid({ items }) {
         </article>
       ))}
     </div>
+  );
+}
+
+// Homepage showcases WonderLab's own starter art and real editor workflow.
+// The illustrations are conceptual, not recordings of a published AR experience.
+const showcase = [
+  { id: "christmas", title: "A festive little world", label: "HOLIDAY CARDS" },
+  { id: "birthday", title: "Make their day", label: "BIRTHDAY CARDS" },
+  { id: "vesak", title: "A moment of light", label: "VESAK CARDS" },
+  {
+    id: "wedding-invitation",
+    title: "A lovely invitation",
+    label: "WEDDING CARDS",
+  },
+  {
+    id: "sinhala-hindu-new-year",
+    title: "Celebrate together",
+    label: "NEW YEAR CARDS",
+  },
+];
+
+function HomeInspiration() {
+  const [selected, setSelected] = useState(2);
+  return (
+    <section
+      className="site-section home-showcase"
+      aria-labelledby="home-showcase-heading"
+    >
+      <div className="home-centered-heading">
+        <span className="site-kicker">THE WONDERLAB COLLECTION</span>
+        <h2 id="home-showcase-heading">
+          Find your next <em>AR moment.</em>
+        </h2>
+        <p>
+          Explore our original card themes, then duplicate one to make it your
+          own.
+        </p>
+      </div>
+      <div className="home-showcase-carousel">
+        <button
+          type="button"
+          className="showcase-arrow"
+          aria-label="Previous theme"
+          onClick={() =>
+            setSelected((selected + showcase.length - 1) % showcase.length)
+          }
+        >
+          <ArrowLeft />
+        </button>
+        <div className="home-showcase-track">
+          {showcase.map((item, index) => (
+            <a
+              key={item.id}
+              className={`showcase-card ${index === selected ? "is-selected" : ""}`}
+              href={`#page=template&template=card-${item.id}`}
+              data-offset={
+                (index - selected + 2 + showcase.length) % showcase.length
+              }
+            >
+              <span className="showcase-art">
+                <img
+                  src={publicUrl(stickerPath(item.id))}
+                  alt=""
+                  loading="lazy"
+                />
+              </span>
+              <span className="showcase-label">
+                <small>{item.label}</small>
+                <strong>{item.title}</strong>
+              </span>
+            </a>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="showcase-arrow"
+          aria-label="Next theme"
+          onClick={() => setSelected((selected + 1) % showcase.length)}
+        >
+          <ArrowRight />
+        </button>
+      </div>
+      <div className="home-showcase-actions">
+        <a
+          className="site-button site-button-light"
+          href={link("card-categories")}
+        >
+          View all card themes <ArrowUpRight size={17} />
+        </a>
+        <a className="site-button site-button-dark" href={link("templates")}>
+          Explore templates <ArrowUpRight size={17} />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+const journey = [
+  {
+    number: "01",
+    icon: Layers3,
+    title: "Pick a starting point",
+    detail: "Explore starters or choose from 15 Web AR Card themes.",
+  },
+  {
+    number: "02",
+    icon: MousePointer2,
+    title: "Make it yours",
+    detail:
+      "Duplicate a template, arrange assets and add your own marker image.",
+  },
+  {
+    number: "03",
+    icon: QrCode,
+    title: "Publish & invite",
+    detail:
+      "When your marker is ready, publish and share a browser-based AR link or QR code.",
+  },
+];
+function HomeJourney() {
+  return (
+    <section
+      className="site-section home-journey"
+      aria-labelledby="home-journey-heading"
+    >
+      <div className="home-centered-heading">
+        <span className="site-kicker">FROM IDEA TO INTERACTIVE</span>
+        <h2 id="home-journey-heading">
+          Make your own AR in <em>three steps.</em>
+        </h2>
+        <p>No code required. Your design stays yours to edit.</p>
+      </div>
+      <div className="home-journey-grid">
+        {journey.map(({ number, icon: Icon, title, detail }) => (
+          <article className="home-journey-card" key={number}>
+            <span className="journey-icon">
+              <Icon size={29} strokeWidth={1.7} />
+            </span>
+            <small>STEP {number}</small>
+            <h3>{title}</h3>
+            <p>{detail}</p>
+          </article>
+        ))}
+      </div>
+      <a className="site-text-link" href={link("how-it-works")}>
+        How WonderLab works <ArrowUpRight size={18} />
+      </a>
+    </section>
+  );
+}
+
+const capabilities = [
+  {
+    title: "A visual scene editor",
+    detail:
+      "Place, rotate and scale 3D shapes and occasion stickers in Studio. Preview your composition before publishing.",
+    image: "brand/mini-project-hero.png",
+  },
+  {
+    title: "Themes with their own assets",
+    detail:
+      "The selected Web AR Card category shows only its relevant models and original PNG sticker, so your palette stays focused.",
+    image: "template-stickers/birthday.png",
+  },
+  {
+    title: "Image-marker AR",
+    detail:
+      "Bring your own marker artwork and click Create .mind file. Use that tracking file to test your scene in a supported browser.",
+    image: "template-stickers/vesak.png",
+  },
+];
+function HomeCapabilities() {
+  const [active, setActive] = useState(0);
+  return (
+    <section
+      className="site-section home-capabilities"
+      aria-labelledby="home-capabilities-heading"
+    >
+      <div className="home-capability-art" key={active}>
+        <span className="site-kicker">WONDERLAB / STUDIO</span>
+        <img
+          src={publicUrl(capabilities[active].image)}
+          alt={
+            active === 0
+              ? "WonderLab's illustrated AR scene on a phone"
+              : `WonderLab original ${capabilities[active].title.toLowerCase()} illustration`
+          }
+          loading="lazy"
+        />
+        <span className="home-art-foot">
+          <ScanLine size={16} /> YOUR CANVAS, YOUR STORY
+        </span>
+      </div>
+      <div className="home-capability-copy">
+        <span className="site-kicker">CREATIVE TOOLS</span>
+        <h2 id="home-capabilities-heading">
+          A simpler way to <em>build wonder.</em>
+        </h2>
+        <div className="home-accordion">
+          {capabilities.map((item, index) => (
+            <div className="home-accordion-item" key={item.title}>
+              <button
+                type="button"
+                aria-expanded={active === index}
+                onClick={() => setActive(index)}
+              >
+                {item.title}
+                <ChevronDown size={20} />
+              </button>
+              {active === index && <p>{item.detail}</p>}
+            </div>
+          ))}
+        </div>
+        <a className="site-button site-button-dark" href={link("studio")}>
+          Open Studio <ArrowUpRight size={18} />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+const useCases = [
+  {
+    title: "Celebrations",
+    subtitle: "Bring a greeting to life",
+    description:
+      "Turn a printed birthday, wedding or festive card into an editable AR scene with themed 3D objects and stickers.",
+    image: "birthday",
+    href: "#page=template&template=card-birthday",
+  },
+  {
+    title: "Education",
+    subtitle: "Make learning feel tangible",
+    description:
+      "Start with a garden or space scene and let a printed card open a playful little world.",
+    image: "vesak",
+    href: "#page=template&template=nature",
+  },
+  {
+    title: "Showcase",
+    subtitle: "Give an idea a stage",
+    description:
+      "Build a compact product or portfolio scene around your own marker image and share it with a QR code.",
+    image: "wedding-invitation",
+    href: "#page=template&template=product",
+  },
+];
+function HomeUses() {
+  const [active, setActive] = useState(0);
+  const item = useCases[active];
+  return (
+    <section
+      className="site-section home-uses"
+      aria-labelledby="home-uses-heading"
+    >
+      <div className="home-centered-heading">
+        <span className="site-kicker">MADE FOR YOUR MOMENTS</span>
+        <h2 id="home-uses-heading">
+          One studio. <em>Many stories.</em>
+        </h2>
+      </div>
+      <div
+        className="home-use-tabs"
+        role="tablist"
+        aria-label="Explore ways to use WonderLab"
+      >
+        {useCases.map((caseItem, index) => (
+          <button
+            key={caseItem.title}
+            type="button"
+            role="tab"
+            id={`use-tab-${index}`}
+            aria-selected={active === index}
+            aria-controls="home-use-panel"
+            tabIndex={active === index ? 0 : -1}
+            onClick={() => setActive(index)}
+            onKeyDown={(event) => {
+              const next =
+                event.key === "ArrowRight"
+                  ? (index + 1) % useCases.length
+                  : event.key === "ArrowLeft"
+                    ? (index + useCases.length - 1) % useCases.length
+                    : event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? useCases.length - 1
+                        : null;
+              if (next !== null) {
+                event.preventDefault();
+                setActive(next);
+                document.getElementById(`use-tab-${next}`)?.focus();
+              }
+            }}
+          >
+            {caseItem.title}
+          </button>
+        ))}
+      </div>
+      <div
+        className="home-use-panel"
+        role="tabpanel"
+        id="home-use-panel"
+        aria-labelledby={`use-tab-${active}`}
+      >
+        <div className="home-use-visual">
+          <img src={publicUrl(stickerPath(item.image))} alt="" loading="lazy" />
+          <span>WONDERLAB / {item.title.toUpperCase()}</span>
+        </div>
+        <div>
+          <span className="site-kicker">IDEAS TO EXPLORE</span>
+          <h3>{item.subtitle}</h3>
+          <p>{item.description}</p>
+          <a className="site-text-link" href={item.href}>
+            Explore this starting point <ArrowUpRight size={17} />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HomePricing() {
+  return (
+    <section className="site-section home-pricing">
+      <div>
+        <span className="site-kicker">CREATE AT YOUR OWN PACE</span>
+        <h2>
+          Begin for free. <em>Grow when you're ready.</em>
+        </h2>
+        <p>
+          Explore the built-in templates and editor. Custom GLB uploads require
+          a WonderLab-issued paid access key; subscriptions and online billing
+          are not available yet.
+        </p>
+      </div>
+      <a className="site-button site-button-dark" href={link("pricing")}>
+        See access details <ArrowUpRight size={18} />
+      </a>
+    </section>
+  );
+}
+
+function HomeCustomBanner() {
+  return (
+    <section
+      className="site-section home-custom-banner"
+      aria-label="Create with WonderLab"
+    >
+      <div>
+        <span className="site-kicker">YOUR BRAND, YOUR IMAGINATION</span>
+        <h2>
+          Something special in mind? <em>Let's build it together.</em>
+        </h2>
+        <p>
+          Have a custom AR card or campaign idea? Talk to WonderLab about a
+          creation made for your project.
+        </p>
+        <a className="site-button site-button-dark" href={link("contact")}>
+          Contact WonderLab <ArrowUpRight size={18} />
+        </a>
+      </div>
+      <img
+        src={publicUrl("brand/mini-project-hero.png")}
+        alt="WonderLab's illustrated augmented reality experience"
+        loading="lazy"
+      />
+    </section>
+  );
+}
+
+const resources = [
+  {
+    number: "01",
+    title: "Choose a template",
+    description: "Browse WonderLab's original starters and card themes.",
+    image: "christmas",
+    href: "#page=templates",
+  },
+  {
+    number: "02",
+    title: "Duplicate & design",
+    description: "Open an independent copy and arrange its objects in Studio.",
+    image: "birthday",
+    href: "#page=template&template=card-birthday",
+  },
+  {
+    number: "03",
+    title: "Create your marker",
+    description: "Add your marker image and create its .mind tracking file.",
+    image: "vesak",
+    href: "#page=how-it-works",
+  },
+];
+function HomeResources() {
+  return (
+    <section className="site-section home-resources">
+      <div className="home-centered-heading">
+        <span className="site-kicker">YOUR FIRST CREATION</span>
+        <h2>
+          A friendly guide to <em>getting started.</em>
+        </h2>
+        <p>Three useful places to begin, all in WonderLab.</p>
+      </div>
+      <div className="home-resources-grid">
+        {resources.map((item) => (
+          <a key={item.number} href={item.href} className="home-resource-card">
+            <span className="home-resource-art">
+              <img
+                src={publicUrl(stickerPath(item.image))}
+                alt=""
+                loading="lazy"
+              />
+              <b>{item.number}</b>
+            </span>
+            <strong>
+              {item.title} <ArrowUpRight size={17} />
+            </strong>
+            <p>{item.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }
